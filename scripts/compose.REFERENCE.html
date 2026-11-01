@@ -7,6 +7,17 @@
 const C=document.getElementById('cv'),X=C.getContext('2d');
 const LOGO=document.getElementById('LOGO'), VF=document.getElementById('VF');
 const W=1080,H=1920;
+/* إصلاح اتجاه Canvas: يحافظ على ترتيب المدى الرقمي 25–30 داخل النص العربي. */
+(function(){ const P=CanvasRenderingContext2D.prototype; if(P.__cfsBidiFix)return; P.__cfsBidiFix=true;
+  const AR=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/;
+  const NUM=/[$€£]?[0-9٠-٩]+(?:(?:[.,:\/:]|\s?[\u2013\u2014-]\s?[$€£]?)[0-9٠-٩]+)*[%٪$]?/g;
+  const wrap=name=>{const fn=P[name];P[name]=function(value,...args){
+    let s=String(value);const ar=AR.test(s);if(ar&&/[0-9٠-٩]/.test(s))s=s.replace(NUM,'\u2066$&\u2069');
+    const oldDir=this.direction,oldAlign=this.textAlign,want=ar?'rtl':'ltr';
+    if(oldDir!==want){this.direction=want;if(oldAlign==='start'||oldAlign==='end')this.textAlign=(oldAlign==='start')===(oldDir==='rtl')?'right':'left';}
+    try{return fn.call(this,s,...args);}finally{this.direction=oldDir;this.textAlign=oldAlign;}
+  };};['fillText','strokeText','measureText'].forEach(wrap);
+})();
 /* ── الألوان والخط تجي من theme.json — لا تكتب لوناً ثابتاً هني ── */
 let BG='#1A2A4A',INK='#FFFFFF',ACC='#E8610A',CLAY='#C94F08',MUT='#AAB3C3',FONT='Cairo',HANDLE='@yourhandle',CAPSTYLE='card';
 let FACE_ANCH=0.30;   /* أين يقع وجه المتحدث داخل كرت الفيديو: 0 = فوق · 1 = تحت (theme.json ← faceAnchor) */
@@ -125,7 +136,6 @@ function layout(ws){X.font='800 '+FS+'px '+FONT;
   for(const i of it){const add=c.length?i.w+GAP:i.w;
     if(cw+add>MAXW&&c.length){L.push({items:c,w:cw});c=[i];cw=i.w;}else{c.push(i);cw+=add;}}
   if(c.length)L.push({items:c,w:cw});return L;}
-const CAP_STYLES=new Set(['card','shadow','big','underline','bar','type']);
 const WORD_FX=new Set(['drop','shake','crack','type','pulse','stretch','slam']);
 function fxState(i,t){
   let fx=WORD_FX.has(i.fx)?i.fx:null,k=cl((t-i.s)/Math.max(0.12,i.e-i.s),0,1);
@@ -150,6 +160,36 @@ function drawCapWord(i,x,cy,t,fill,lift){
   if(f.crack){X.strokeStyle=INK;X.lineWidth=3;X.beginPath();X.moveTo(-8,-24);X.lineTo(5,-6);X.lineTo(-2,13);X.moveTo(15,-18);X.lineTo(4,-2);X.stroke();}
   X.restore();
 }
+const CAP_STYLES=new Set(['card','shadow','big','underline','bar','type','chunk']);
+/* كابشن chunk: حتى 4 كلمات في كبسولة ثابتة، مع بقاء قصير بعد آخر كلمة. */
+function chunkAt(words,t){
+  const groups=[];let cur=[];
+  const push=()=>{if(cur.length){groups.push({w:cur,s:cur[0].s,e:cur[cur.length-1].e});cur=[];}};
+  for(const w of words||[]){
+    const gap=cur.length?w.s-cur[cur.length-1].e:0;
+    if(cur.length&&(cur.length>=4||gap>0.45||w.e-cur[0].s>2.0))push();
+    cur.push(w);if(/[،.؟!]$/.test(w.t)&&cur.length>=2)push();
+  }
+  push();
+  groups.forEach((g,i)=>{const next=groups[i+1];g.end=next&&next.s-g.e<0.8?next.s:g.e+(next?0.45:0.6);});
+  return groups.find(g=>t>=g.s-0.04&&t<g.end)||null;
+}
+function capChunk(c,t){
+  const group=chunkAt(c.w,t);if(!group)return;
+  const gap=16,padX=34,h=96;let fs=58,items,total;
+  const fit=()=>{X.font='800 '+fs+'px '+FONT;items=group.w.map(w=>({w,ww:X.measureText(w.t).width}));total=items.reduce((n,i)=>n+i.ww,0)+gap*(items.length-1);};
+  fit();if(total+padX*2>800){fs=Math.max(38,Math.floor(fs*(800-padX*2)/total));fit();}
+  const bw=total+padX*2,R=vrect(t);
+  let by=R.y>700?Math.max(260,R.y-70-h/2):1395;
+  if(window.CAP_Y_AT){const custom=window.CAP_Y_AT(t);if(custom)by=custom;}
+  X.save();X.globalAlpha=ease(pr(t,group.s-0.04,group.s+0.14))*(1-pr(t,group.end-0.1,group.end));
+  sh(30,10,0.24);X.fillStyle=cBG(0.95);rr(540-bw/2,by-h/2,bw,h,h/2);X.fill();nsh();
+  X.font='800 '+fs+'px '+FONT;X.textAlign='right';X.textBaseline='middle';
+  let x=540+total/2;
+  for(const item of items){const said=t>=item.w.s,active=said&&t<item.w.e+0.08;
+    X.fillStyle=active?ACC:(said?INK:cINK(0.42));X.fillText(item.w.t,x,by+3);x-=item.ww+gap;}
+  X.restore();
+}
 function caption(t){
   if(window.CFSMotion&&window.CFSMotion.activeScene(MOTIONPLAN,t)) return;
   /* لا تكرّر: لو الكلام يمرّ ورا الشخص بهاللحظة، كرت الكابشن يختفي */
@@ -163,10 +203,11 @@ function caption(t){
     if(!words.length)return;
     c={...c,w:words};
   }
+  const style=CAP_STYLES.has(CAPSTYLE)?CAPSTYLE:'card';
+  if(style==='chunk') return capChunk(c,t);
   const lt=t-c.s,rt=c.e-t;let a=1,dy=0,sc=1;
   if(lt<0.2){const k=lt/0.2;a=ease(k);dy=(1-ease(k))*28;sc=0.93+0.07*back(k);}
   if(rt<0.13){const k=rt/0.13;a=k;dy=-(1-k)*10;}
-  const style=CAP_STYLES.has(CAPSTYLE)?CAPSTYLE:'card';
   if(style==='big'){
     const i=[...c.w].reverse().find(w=>t>=w.s)||c.w[0];if(!i)return;
     X.font='900 92px '+FONT;i.w=X.measureText(i.t).width;const act=t>=i.s&&t<i.e;

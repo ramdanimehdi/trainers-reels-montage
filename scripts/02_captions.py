@@ -1,3 +1,4 @@
+# Adapted from video-ad-editor 6.2.1 by Majed Alzaabi (MIT); see references/majed-source/LICENSE.txt.
 # -*- coding: utf-8 -*-
 """يبني توقيتات الكابشن على التايم-لاين الجديد.  python3 02_captions.py <workdir>
 يقرأ: cut.json · a.json (وِسبر) · fixes.json  ← {"fix":[[كلمات الجملة 0],...], "hot":[كلمات تُظلَّل]}
@@ -33,27 +34,42 @@ for i,seg in enumerate(tr["segments"]):
     ws=seg.get("words",[]); f=FIX[i]
     if not ws:
         continue
-    if len(ws)!=len(f):
-        sys.exit(f"❌ الجملة {i}: وِسبر {len(ws)} كلمة، fixes.json {len(f)} — لازم يتساوون")
+    if isinstance(f,str):
+        # عند هلوسة وِسبر يمكن كتابة الجملة الصحيحة كنص واحد؛ نوزع كلماتها على مدة الجملة.
+        toks=f.split()
+        s0,e0=float(ws[0]["start"]),float(ws[-1]["end"])
+        total=sum(max(1,len(t)) for t in toks) or 1
+        used_len=0; pairs=[]
+        for txt in toks:
+            a0=s0+(e0-s0)*used_len/total
+            used_len+=max(1,len(txt))
+            pairs.append((txt,a0,s0+(e0-s0)*used_len/total))
+    else:
+        if len(ws)!=len(f):
+            sys.exit(f"❌ الجملة {i}: وِسبر {len(ws)} كلمة، fixes.json {len(f)} — لازم يتساوون (أو اكتب التصحيح كنص واحد عند الهلوسة)")
+        pairs=[(txt,float(w["start"]),float(w["end"])) for w,txt in zip(ws,f) if txt]
+    if not pairs:
+        continue
     memberships=[]
-    for w in ws:
-        a=inside(float(w["start"])); b=inside(float(w["end"]))
+    for _,start,end in pairs:
+        a=inside(start); b=inside(end)
         memberships.append(a if a==b else None)
     used={x for x in memberships if x is not None}
     if None in memberships or len(used)!=1:
-        questions.append({"segment":i,"text":" ".join(f),"reason":"الكلام يعبر منطقة محذوفة أو يقع خارج مقطع محفوظ"})
+        display=f if isinstance(f,str) else " ".join(f)
+        questions.append({"segment":i,"text":display,"reason":"الكلام يعبر منطقة محذوفة أو يقع خارج مقطع محفوظ"})
         continue
     si=next(iter(used))
     o=[]
-    for w,txt in zip(ws,f):
-        s,e=newt(w["start"],si),newt(w["end"],si)
+    for txt,start,end in pairs:
+        s,e=newt(start,si),newt(end,si)
         if e<=s: e=s+0.12
         item={"t":txt,"s":round(s,3),"e":round(e,3),"hot":txt in HOT or txt in FXMAP}
         if txt in FXMAP: item["fx"]=FXMAP[txt]
         o.append(item)
     a,b=keep[si]
     cs=max(o[0]["s"]-0.10, off[si])
-    ce=min(max(x["e"] for x in o)+0.28, off[si]+(b-a))
+    ce=min(max(x["e"] for x in o)+0.45, off[si]+(b-a))
     cards.append({"s":round(cs,3),"e":round(ce,3),"w":o})
 for i in range(len(cards)-1):
     if cards[i]["e"]>cards[i+1]["s"]: cards[i]["e"]=round(cards[i+1]["s"]-0.02,3)
