@@ -2,15 +2,15 @@
 
 سكيل مجاني من إعداد **مهدي رمضاني** للمدربين والخبراء: يحوّل فيديو المتحدث، أو **تسجيله الصوتي وحده**، إلى ريل عربي عمودي قابل للتعديل بكابشن RTL وموشن جرافيك، ثم يُنشر عبر **GoHighLevel**. يعمل مع ChatGPT وClaude.
 
-> كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill».
+> كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». صار بلاجن لـClaude، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
 ## الجديد في هذا الإصدار
-- **ريل موشن من الصوت فقط** (`scripts/audio-reel/`): تسجيل صوتي + نصه ← تنقية ← تفريغ ← خطة مشاهد يوافق عليها المستخدم ← ريل كامل بالموشن جرافيك ← غلاف ← محرر نشر. [الدليل](references/audio-reel.md)
-- **إزالة الصدى** بـDPDFNet (يخفض صدى الغرفة 10–12 dB ويحفظ نهايات الكلمات) مع مقارنة قبل/بعد. [الدليل](references/dereverb.md)
-- **مكتبة الحركات 6.11** (`motion/`): 75 حركة من معرض ماجد (MIT) + مبادئ ديزني للتوقيت، عمق الميدان، فيزياء Rapier (كلمات تسقط وتتكدّس بصوت الارتطام)، وخط الشعرة — بخط المدرب وألوانه، مع مختبر معاينة مرقّم. [الدليل](references/motion-6.11.md)
+- **ريل موشن من الصوت فقط** (`skills/trainers-reels-montage/scripts/audio-reel/`): تسجيل صوتي + نصه ← تنقية ← تفريغ ← خطة مشاهد يوافق عليها المستخدم ← ريل كامل بالموشن جرافيك ← غلاف ← محرر نشر. [الدليل](skills/trainers-reels-montage/references/audio-reel.md)
+- **إزالة الصدى** بـDPDFNet (يخفض صدى الغرفة 10–12 dB ويحفظ نهايات الكلمات) مع مقارنة قبل/بعد. [الدليل](skills/trainers-reels-montage/references/dereverb.md)
+- **مكتبة الحركات 6.11** (`motion/`): 75 حركة من معرض ماجد (MIT) + مبادئ ديزني للتوقيت، عمق الميدان، فيزياء Rapier (كلمات تسقط وتتكدّس بصوت الارتطام)، وخط الشعرة — بخط المدرب وألوانه، مع مختبر معاينة مرقّم. [الدليل](skills/trainers-reels-montage/references/motion-6.11.md)
 - **فصل المتحدث عن خلفيته على أي نظام** (`scripts/bodytrack.py`، mediapipe) بديلاً لأدوات الماك.
-- **بوابة الجودة البصرية** (`scripts/qa_sheet.py`): لوحة لقطات + صف بحجم الخلاصة + المنطقة الآمنة للغلاف. [الدليل](references/visual-qa.md)
-- **الغلاف ومحرر النشر عبر GoHighLevel** (`a13_cover.js`، `a14_editor.py`): ملف HTML واحد فيه الريل والغلاف ونص المنشور، يُعدَّل فيه الكابشن والمشاهد، وينشر إلى كل منصة متصلة تقبل الفيديو (يوتيوب Short دائماً للعمودي). [الدليل](references/ghl-publishing.md)
+- **بوابة الجودة البصرية** (`scripts/qa_sheet.py`): لوحة لقطات + صف بحجم الخلاصة + المنطقة الآمنة للغلاف. [الدليل](skills/trainers-reels-montage/references/visual-qa.md)
+- **الغلاف ومحرر النشر عبر GoHighLevel** (`a13_cover.js`، `a14_editor.py`): ملف HTML واحد فيه الريل والغلاف ونص المنشور، يُعدَّل فيه الكابشن والمشاهد، وينشر إلى كل منصة متصلة تقبل الفيديو (يوتيوب Short دائماً للعمودي). [الدليل](skills/trainers-reels-montage/references/ghl-publishing.md)
 
 ## ماذا تتضمن؟
 
@@ -34,9 +34,29 @@
 - محرر Chrome محلي في `scripts/studio.html`.
 
 ## التثبيت
-- **Claude (Code أو Cowork):** انسخ المجلد كاملاً إلى `~/.claude/skills/trainers-reels-montage/`، أو ارفعه سكيلاً من إعدادات Claude.
-- **ChatGPT:** ارفع المجلد مضغوطاً كما في الإصدارات السابقة.
-- ثم قل: «اعمل مونتاج لهذا الفيديو» أو «حوّل هذا الصوت إلى ريل موشن».
+**Claude Code (بلاجن، بدون تحميل ملفات):** اكتب الأمرين التاليين داخل Claude Code، كل أمر وحده: ألصق الأول واضغط Enter، وبعد أن ينتهي ألصق الثاني.
+
+```
+/plugin marketplace add ramdanimehdi/trainers-reels-montage
+/plugin install trainers-reels-montage@mehdi-ramdani-montage
+```
+
+**Claude Cowork / تطبيق Claude:** من إعدادات الإضافات (Plugins) أضف المستودع نفسه كمصدر `ramdanimehdi/trainers-reels-montage` ثم ثبّت الإضافة.
+
+**ChatGPT أو بلا تثبيت:** السكيل كاملاً في المجلد `skills/trainers-reels-montage/` (فيه `SKILL.md` والأدوات والمراجع). اضغطه ملفاً مضغوطاً وارفعه لـChatGPT، أو انسخه إلى `~/.claude/skills/`.
+
+ثم قل: «اعمل مونتاج لهذا الفيديو» أو «حوّل هذا الصوت إلى ريل موشن».
+
+## محتوى الحزمة
+| المسار | المحتوى |
+|---|---|
+| `skills/trainers-reels-montage/SKILL.md` | تعليمات السكيل |
+| `…/scripts/` | خط المونتاج (القص، الكابشن، الرسم، الصوت، الفحص) |
+| `…/scripts/audio-reel/` | ريل موشن من الصوت فقط (a01–a14) |
+| `…/motion/` | مكتبة الحركات 6.11 والفيزياء ومختبر المعاينة |
+| `…/templates/` | قالب المشاهد، الغلاف، ومحرر النشر عبر GoHighLevel |
+| `…/references/` | الأدلة |
+| `…/fonts/` | خط Cairo |
 
 ## المتطلبات
 
@@ -50,22 +70,22 @@
 افحص البيئة أولًا:
 
 ```bash
-bash scripts/00_setup.sh
+bash skills/trainers-reels-montage/scripts/00_setup.sh
 ```
 
 بعد موافقة المستخدم على تنزيل الاعتماديات الناقصة:
 
 ```bash
-bash scripts/00_setup.sh --install
+bash skills/trainers-reels-montage/scripts/00_setup.sh --install
 ```
 
 ## بدء مشروع جديد
 
 ```bash
-bash scripts/12_init_work.sh ./work/my-reel /path/to/source-video.mp4
+bash skills/trainers-reels-montage/scripts/12_init_work.sh ./work/my-reel /path/to/source-video.mp4
 ```
 
-ثم اتبع خط الإنتاج الكامل في [SKILL.md](SKILL.md). بعد التفريغ شغّل `python3 scripts/02a_whisper_check.py <work>`. ولملف طويل يتجاوز الحجم المطلوب استخدم `FIT=1 MAXMB=29 bash scripts/06_encode.sh <work> <output.mp4>`.
+ثم اتبع خط الإنتاج الكامل في [SKILL.md](skills/trainers-reels-montage/SKILL.md). بعد التفريغ شغّل `python3 skills/trainers-reels-montage/scripts/02a_whisper_check.py <work>`. ولملف طويل يتجاوز الحجم المطلوب استخدم `FIT=1 MAXMB=29 bash skills/trainers-reels-montage/scripts/06_encode.sh <work> <output.mp4>`.
 
 للمشاريع التي تتطلب شرحًا مرئيًا كثيفًا، يمكن تفعيل أدلة المنطقة الآمنة في `safe.json` عبر `guides: true` أثناء المعاينة، ثم إعادتها إلى `false` قبل التصدير النهائي.
 
@@ -96,9 +116,9 @@ bash scripts/12_init_work.sh ./work/my-reel /path/to/source-video.mp4
 
 ## إضافات موشن مجانية اختيارية
 
-أضيفت مكتبة Canvas2D محلية بثلاثة أنماط: عنوان شبكي، مسار عقد من اليمين لليسار، ورموز تسليم المحتوى. فعّلها للمشروع الجديد فقط عبر `motion-scenes.json`؛ لا يتغير السلوك السابق عند غياب الملف. تحتوي الحزمة أيضًا على فحص للنص والحركة ومراجع منتقاة من HyperFrames (Apache 2.0) وLemo (MIT) مع تراخيصها. لم تُثبّت محركاتهما الكاملة، ولا يلزم API أو خدمة توليد مدفوعة لهذه الإضافة. اقرأ [دليل الموشن](references/free-motion-upgrade.md). دمج الأنماط الجديدة كعناصر قابلة للتحرير في واجهة منشورة يحتاج محوّلًا واختبارًا منفصلًا.
+أضيفت مكتبة Canvas2D محلية بثلاثة أنماط: عنوان شبكي، مسار عقد من اليمين لليسار، ورموز تسليم المحتوى. فعّلها للمشروع الجديد فقط عبر `motion-scenes.json`؛ لا يتغير السلوك السابق عند غياب الملف. تحتوي الحزمة أيضًا على فحص للنص والحركة ومراجع منتقاة من HyperFrames (Apache 2.0) وLemo (MIT) مع تراخيصها. لم تُثبّت محركاتهما الكاملة، ولا يلزم API أو خدمة توليد مدفوعة لهذه الإضافة. اقرأ [دليل الموشن](skills/trainers-reels-montage/references/free-motion-upgrade.md). دمج الأنماط الجديدة كعناصر قابلة للتحرير في واجهة منشورة يحتاج محوّلًا واختبارًا منفصلًا.
 
 
 ### تنويع الموشن وتدقيق التسجيلات الطويلة
 
-توسعت المكتبة المحلية إلى **8 أنواع**، مع مخطط يختار الحركات بحسب معنى الكلام وسجل يقلل التكرار، و3 أسطح تحافظ على Cairo وRTL وألوان الهوية. أضيفت حماية ذاكرة الإطارات، تحميل الخط العربي، زوم ثابت للمقاطع، غلاف الصوت الحقيقي، وكابشن يكمل الكتابة الخلفية الجزئية بعد التحقق منها. أدوات التسجيل الطويل وتدقيق الوصلات تعمل محليًا دون API مدفوع. كتالوج المصدر ذي 100 حركة مرجع، وليس 100 حركة مدمجة. [التشغيل والحدود](references/majed-upgrade.md). المحرر المنشور لم يتغير بهذا التحديث.
+توسعت المكتبة المحلية إلى **8 أنواع**، مع مخطط يختار الحركات بحسب معنى الكلام وسجل يقلل التكرار، و3 أسطح تحافظ على Cairo وRTL وألوان الهوية. أضيفت حماية ذاكرة الإطارات، تحميل الخط العربي، زوم ثابت للمقاطع، غلاف الصوت الحقيقي، وكابشن يكمل الكتابة الخلفية الجزئية بعد التحقق منها. أدوات التسجيل الطويل وتدقيق الوصلات تعمل محليًا دون API مدفوع. كتالوج المصدر ذي 100 حركة مرجع، وليس 100 حركة مدمجة. [التشغيل والحدود](skills/trainers-reels-montage/references/majed-upgrade.md). المحرر المنشور لم يتغير بهذا التحديث.

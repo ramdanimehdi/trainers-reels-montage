@@ -1,0 +1,7 @@
+{
+  "name": "trainers-reels-montage",
+  "version": "2.0.0",
+  "description": "مونتاج ريلز المدربين: يحوّل فيديو المدرب أو تسجيله الصوتي وحده إلى ريل عربي عمودي بكابشن RTL وموشن جرافيك، مع إزالة الصدى، وفحص الجودة، وغلاف، ومحرر ينشر عبر GoHighLevel. من إعداد مهدي رمضاني للمدربين والخبراء.",
+  "author": { "name": "مهدي رمضاني" },
+  "keywords": ["reels", "video", "montage", "arabic", "trainers", "motion-graphics", "gohighlevel"]
+}

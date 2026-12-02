@@ -1,0 +1,13 @@
+{
+  "name": "mehdi-ramdani-montage",
+  "owner": { "name": "مهدي رمضاني" },
+  "metadata": { "description": "أدوات مونتاج مجانية للمدربين والخبراء من إعداد مهدي رمضاني" },
+  "plugins": [
+    {
+      "name": "trainers-reels-montage",
+      "source": "./",
+      "description": "مونتاج ريلز المدربين: ريل عربي عمودي من الفيديو أو من الصوت وحده، بكابشن وموشن جرافيك، ونشر عبر GoHighLevel.",
+      "version": "2.0.0"
+    }
+  ]
+}
