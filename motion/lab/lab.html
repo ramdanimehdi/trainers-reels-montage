@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+/* مختبر المعاينة: node rend.js <A..F> <out> [sheet] · ضع إطارات 12 ث من أي فيديو متحدث في vf/00001.jpg… (و pfr/ للقصّ، و bf/ لـ B-roll) — اختيارية */
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-arabic-400-normal.woff2)format('woff2');font-weight:400}
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-arabic-700-normal.woff2)format('woff2');font-weight:700}
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-arabic-800-normal.woff2)format('woff2');font-weight:800}
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-arabic-900-normal.woff2)format('woff2');font-weight:900}
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-latin-400-normal.woff2)format('woff2');font-weight:400;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-latin-700-normal.woff2)format('woff2');font-weight:700;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-latin-800-normal.woff2)format('woff2');font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;src:url(../../fonts/cairo-latin-900-normal.woff2)format('woff2');font-weight:900;unicode-range:U+0000-00FF,U+2000-206F}
+/* اختياري: ضع ArefRuqaa-*.ttf و Inter-VF.ttf في motion/lab/fonts/ لحركات الرقعة والأرقام اللاتينية */
+@font-face{font-family:"Aref Ruqaa";src:url(fonts/ArefRuqaa-Regular.ttf);font-weight:400}
+@font-face{font-family:"Aref Ruqaa";src:url(fonts/ArefRuqaa-Bold.ttf);font-weight:700}
+@font-face{font-family:Inter;src:url(fonts/Inter-VF.ttf);font-weight:100 900}
+body{margin:0;background:#000}canvas{width:540px;height:960px}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>window.FXFONT="Cairo";window.RAPIER_URL="./vendor/rapier/rapier2d.mjs"; /* يُحلّ نسبةً إلى motion/ حيث moves.js */</script><script src="../fxbridge.js"></script><script src="../moves.js"></script><script src="demos.js"></script>
+<script>
+const CV=document.getElementById('c'), X=CV.getContext('2d');
+const wrap=n=>String(((n-1)%360+360)%360+1).padStart(5,'0');
+const OPT={caps:{cards:[]}, frame:()=>window.VIMG, person:()=>window.PIMG, frameSrc:i=>'vf/'+wrap(i)+'.jpg', personSrc:i=>'pfr/'+wrap(i)+'.png'};
+const fx=FXK.ctx(Object.assign({theme:'dark'},OPT)), fxL=FXK.ctx(Object.assign({theme:'light'},OPT));
+const Q=new URLSearchParams(location.search), GROUP=Q.get('g')||'A';
+const LIST=DEMOS.filter(d=>d.g===GROUP), TITLE=GROUPS[GROUP];
+const INTRO=2.0; let T0=[],acc=INTRO; LIST.forEach(d=>{T0.push(acc);acc+=d.dur;}); window.TOTAL=acc+0.7;
+const cache={};
+function load(src){return new Promise(r=>{if(cache[src])return r(cache[src]);const im=new Image();im.onload=()=>{cache[src]=im;r(im)};im.onerror=()=>r(null);im.src=src;});}
+const pad=n=>String(n).padStart(5,'0');
+function demoAt(t){ let i=LIST.length-1; for(let k=0;k<LIST.length;k++) if(t<T0[k]+LIST[k].dur){i=k;break;} return [LIST[i], t-T0[i]]; }
+window.VT=0;
+window.setFrame=async i=>{ const t=i/30; let vi=i%360;
+  if(t>=INTRO){ const [d,lt]=demoAt(t); if(d.vt) vi=Math.max(0,Math.min(359,Math.round(d.vt(lt)*30))); }
+  window.VT=vi/30; window.VIMG=await load('vf/'+pad(vi+1)+'.jpg'); window.PIMG=await load('pfr/'+pad(vi+1)+'.png'); window.BIMG=await load('bf/'+pad(i%240+1)+'.jpg'); };
+window.BROLL=Y=>{ if(window.BIMG) (Y||X).drawImage(window.BIMG,0,0,1080,1920); };
+function panel(a){ X.save(); X.globalAlpha=a; X.fillStyle='rgba(13,22,42,0.86)'; X.fillRect(0,0,1080,1920); X.restore(); }
+function label(n,name,k){ X.save(); X.globalAlpha=k; X.font='900 46px Cairo'; X.direction='rtl'; X.textAlign='center';
+  const s=n+' · '+name, w=X.measureText(s).width+70; X.fillStyle='rgba(13,22,42,0.92)'; X.beginPath(); X.roundRect(540-w/2,40,w,78,39); X.fill();
+  X.fillStyle='#E07A2E'; X.beginPath(); X.roundRect(540-w/2,40,10,78,5); X.fill(); X.fillStyle='#F8F7F4'; X.fillText(s,540,94); X.restore(); }
+window.draw=t=>{
+  X.setTransform(1,0,0,1,0,0); X.globalAlpha=1; X.filter='none'; X.globalCompositeOperation='source-over';
+  X.fillStyle='#0D162A'; X.fillRect(0,0,1080,1920);
+  if(t<INTRO){ fx.video(X); panel(1); fx.X=X;
+    FXK.text(X,TITLE[0],540,860,{family:'display',size:110,color:'#F8F7F4'});
+    FXK.text(X,TITLE[1],540,980,{family:'body',weight:700,size:54,color:'#E07A2E'});
+    FXK.text(X,'الأرقام والأسماء في الأمثلة للعرض فقط',540,1100,{family:'body',weight:400,size:38,color:'#9AA6BD'}); return; }
+  const [d,lt]=demoAt(t);
+  if(d.bg!=='none') fx.video(X);
+  if(d.bg==='panel') panel(1); else if(d.bg==='dim') panel(0.45); else if(d.bg==='light'){ X.save(); X.fillStyle='rgba(248,247,244,0.93)'; X.fillRect(0,0,1080,1920); X.restore(); }
+  const C=d.th==='L'?fxL:fx; C.X=X; X.save();
+  try{ d.f(C,lt,d.st); }catch(e){ console.error('DEMO '+d.n+' '+d.id+': '+e.message); window.ERR=(window.ERR||[]).concat(d.id+': '+e.message); }
+  X.restore(); X.setTransform(1,0,0,1,0,0); X.globalAlpha=1; X.filter='none'; X.globalCompositeOperation='source-over';
+  label(d.n,d.name,Math.min(1,lt/0.15));
+};
+document.fonts.ready.then(async()=>{ for(const d of LIST) if(d.setup){ try{ d.st=await d.setup(d.th==='L'?fxL:fx); }catch(e){ window.ERR=(window.ERR||[]).concat('setup '+d.id+': '+e.message); } } window.READY=1;});
+</script></body></html>

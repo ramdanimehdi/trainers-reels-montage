@@ -28,6 +28,9 @@ CHROME="$(find_chrome)"
 node -e "require.resolve('puppeteer-core',{paths:[process.argv[1]]})" "$SCRIPT_DIR" 2>/dev/null && OK+=("puppeteer-core") || MISS+=("puppeteer-core")
 
 line "الجاهز: ${OK[*]:-لا شيء}"
+# مسار «ريل موشن من الصوت» (scripts/audio-reel) — اختياري ولا يوقف المحرك الأساسي
+python3 -c "import sherpa_onnx" 2>/dev/null && line "إزالة الصدى والتفريغ بـsherpa (اختياري): ✓" || line "إزالة الصدى والتفريغ بـsherpa (اختياري): غير مثبّت — pip3 install sherpa-onnx"
+node -e "require.resolve('playwright')" 2>/dev/null && line "playwright (اختياري لمسار الموشن): ✓" || line "playwright (اختياري): غير مثبّت — مسار الموشن يستعمل puppeteer-core مع Chrome بدلاً منه"
 # شاشة Remotion اختيارية ولا تؤثر في المحرك الأساسي
 if [ -d "$SCRIPT_DIR/remotion-template/src" ] && have npm; then
   line "شاشة التعديل الاختيارية: متاحة عند الطلب"

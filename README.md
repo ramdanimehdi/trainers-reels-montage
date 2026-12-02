@@ -1,6 +1,16 @@
-# ChatGPT Arabic Reels Editor Skill
+# مونتاج ريلز المدربين
 
-سكيل مخصص لـChatGPT يساعد على تحويل فيديوهات الخبراء وصنّاع المحتوى إلى ريلز عربية عمودية قابلة للتعديل، مع دعم RTL وخط Cairo.
+سكيل مجاني من إعداد **مهدي رمضاني** للمدربين والخبراء: يحوّل فيديو المتحدث، أو **تسجيله الصوتي وحده**، إلى ريل عربي عمودي قابل للتعديل بكابشن RTL وموشن جرافيك، ثم يُنشر عبر **GoHighLevel**. يعمل مع ChatGPT وClaude.
+
+> كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill».
+
+## الجديد في هذا الإصدار
+- **ريل موشن من الصوت فقط** (`scripts/audio-reel/`): تسجيل صوتي + نصه ← تنقية ← تفريغ ← خطة مشاهد يوافق عليها المستخدم ← ريل كامل بالموشن جرافيك ← غلاف ← محرر نشر. [الدليل](references/audio-reel.md)
+- **إزالة الصدى** بـDPDFNet (يخفض صدى الغرفة 10–12 dB ويحفظ نهايات الكلمات) مع مقارنة قبل/بعد. [الدليل](references/dereverb.md)
+- **مكتبة الحركات 6.11** (`motion/`): 75 حركة من معرض ماجد (MIT) + مبادئ ديزني للتوقيت، عمق الميدان، فيزياء Rapier (كلمات تسقط وتتكدّس بصوت الارتطام)، وخط الشعرة — بخط المدرب وألوانه، مع مختبر معاينة مرقّم. [الدليل](references/motion-6.11.md)
+- **فصل المتحدث عن خلفيته على أي نظام** (`scripts/bodytrack.py`، mediapipe) بديلاً لأدوات الماك.
+- **بوابة الجودة البصرية** (`scripts/qa_sheet.py`): لوحة لقطات + صف بحجم الخلاصة + المنطقة الآمنة للغلاف. [الدليل](references/visual-qa.md)
+- **الغلاف ومحرر النشر عبر GoHighLevel** (`a13_cover.js`، `a14_editor.py`): ملف HTML واحد فيه الريل والغلاف ونص المنشور، يُعدَّل فيه الكابشن والمشاهد، وينشر إلى كل منصة متصلة تقبل الفيديو (يوتيوب Short دائماً للعمودي). [الدليل](references/ghl-publishing.md)
 
 ## ماذا تتضمن؟
 
@@ -23,13 +33,19 @@
 - فحص التصدير النهائي لاكتشاف نقص المدة وغياب الصوت وأخطاء الفك وتجمّد الصورة، وترميز اختياري بمرحلتين لضبط الحجم.
 - محرر Chrome محلي في `scripts/studio.html`.
 
+## التثبيت
+- **Claude (Code أو Cowork):** انسخ المجلد كاملاً إلى `~/.claude/skills/trainers-reels-montage/`، أو ارفعه سكيلاً من إعدادات Claude.
+- **ChatGPT:** ارفع المجلد مضغوطاً كما في الإصدارات السابقة.
+- ثم قل: «اعمل مونتاج لهذا الفيديو» أو «حوّل هذا الصوت إلى ريل موشن».
+
 ## المتطلبات
 
-- Python 3
+- Python 3 وnumpy
 - FFmpeg
 - Node.js وnpm
 - Chrome أو Chromium
-- `openai-whisper` و`numpy`
+- `openai-whisper` (مسار الفيديو)
+- اختياري لمسار الموشن من الصوت: `sherpa-onnx` (إزالة الصدى والتفريغ)، و`playwright` أو `puppeteer-core` مع Chrome
 
 افحص البيئة أولًا:
 
@@ -55,22 +71,27 @@ bash scripts/12_init_work.sh ./work/my-reel /path/to/source-video.mp4
 
 ## تخصيص الهوية
 
-عدّل `assets/default-theme.json` أو ملف `theme.json` داخل مجلد المشروع. القيم الافتراضية عامة ولا تحتوي على اسم علامة أو حساب حقيقي.
+عدّل `assets/default-theme.json` أو ملف `theme.json` داخل مجلد المشروع (ولمسار الموشن: `templates/theme.audio-reel.json`). الخط الافتراضي Cairo وملفاته في `fonts/`، ويقبل المحرك أي خط عربي من @fontsource. القيم الافتراضية عامة ولا تحتوي على اسم علامة أو حساب حقيقي.
 
 ## الأمان والخصوصية
 
 - لا تحتوي الحزمة على مفاتيح API أو رموز وصول أو معرّفات حسابات.
 - لا تحفظ الأسرار داخل ملفات المشروع أو الواجهة.
-- ضع أي إعدادات خاصة بخدمات النشر في متغيرات بيئة محلية غير مرفوعة.
+- النشر عبر GoHighLevel من المحرر: المستخدم يلصق Private Integration Token وLocation ID في المحرر فيُحفظان في متصفحه فقط (localStorage)، ولا يُكتبان في أي ملف. الحسابات تُجلب حيّةً من Social Planner.
+- لا نشر ولا جدولة إلا بطلب صريح؛ المسودة هي الافتراضي.
 - ملفات الفيديو ومجلدات الإخراج مستبعدة من Git افتراضيًا؛ راجع `.gitignore` قبل العمل بمواد حساسة.
 
 ## ملاحظة الترخيص
 
-المستودع متاح للعرض حاليًا، ولم يُضف له ترخيص إعادة استخدام بعد.
+المستودع متاح للمدربين للاستفادة منه مجاناً، ولم يُضف له ترخيص إعادة استخدام عام بعد. المكوّنات الخارجية بتراخيصها المرفقة:
+- `motion/moves.js` ومقاطع من محرّكه: [majedphotos/video-ad-editor](https://github.com/majedphotos/video-ad-editor) — MIT (`motion/LICENSE-majed.txt`).
+- `motion/vendor/rapier/`: Rapier 2D — Apache-2.0 (الرخصة معه).
+- `fonts/`: خط Cairo — SIL OFL 1.1 (`fonts/LICENSE-Cairo-OFL.txt`).
+- مراجع HyperFrames (Apache 2.0) وLemo (MIT) في `references/free-motion-sources/`.
 
 ---
 
-An Arabic-first, RTL-aware reels editing skill for ChatGPT with a local rendering pipeline. It includes cut planning, timed captions, safe-zone checks, audio mastering, motion overlays, SRT export, and a local Chrome editor. No credentials, account identifiers, or publishing integrations are included.
+**Trainers' Reels Montage** (by Mehdi Ramdani, free for trainers) — an Arabic-first, RTL-aware reels editing skill for ChatGPT and Claude with a local rendering pipeline: cut planning, timed captions, safe-zone checks, audio mastering and de-reverb, motion graphics (incl. a voice-only motion-reel mode), visual QA, covers, SRT export, and a local Chrome editor that publishes through GoHighLevel. No credentials or account identifiers are included; the GHL token and Location ID stay in the user's browser.
 
 
 ## إضافات موشن مجانية اختيارية
