@@ -31,6 +31,9 @@ line "الجاهز: ${OK[*]:-لا شيء}"
 # مسار «ريل موشن من الصوت» (scripts/audio-reel) — اختياري ولا يوقف المحرك الأساسي
 python3 -c "import sherpa_onnx" 2>/dev/null && line "إزالة الصدى والتفريغ بـsherpa (اختياري): ✓" || line "إزالة الصدى والتفريغ بـsherpa (اختياري): غير مثبّت — pip3 install sherpa-onnx"
 node -e "require.resolve('playwright')" 2>/dev/null && line "playwright (اختياري لمسار الموشن): ✓" || line "playwright (اختياري): غير مثبّت — مسار الموشن يستعمل puppeteer-core مع Chrome بدلاً منه"
+# أدوات 2.1 الاختيارية (references/majed-6x-tools.md)
+have yt-dlp && line "انسخ هذا الأسلوب (yt-dlp، اختياري): ✓" || line "انسخ هذا الأسلوب (اختياري): غير مثبّت — brew install yt-dlp"
+python3 -c "import rembg, pymatting" 2>/dev/null && line "قصّ الشعر الناعم (اختياري): ✓" || line "قصّ الشعر الناعم (اختياري): غير مثبّت — pip3 install rembg onnxruntime pymatting"
 # شاشة Remotion اختيارية ولا تؤثر في المحرك الأساسي
 if [ -d "$SCRIPT_DIR/remotion-template/src" ] && have npm; then
   line "شاشة التعديل الاختيارية: متاحة عند الطلب"

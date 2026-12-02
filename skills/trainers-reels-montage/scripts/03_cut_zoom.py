@@ -102,12 +102,20 @@ fc.append("".join(v)+f"concat=n={len(k)}:v=1:a=0[vc]")
 fc.append("".join(a)+f"concat=n={len(k)}:v=0:a=1[ac]")
 # التدرّج اللوني اختياري تماماً — الافتراضي مطفي (الفيديو يطلع بألوانه الأصلية)
 _g = ("eq=brightness=0.015:saturation=0.96:contrast=1.05,"
-      "colorbalance=rs=0.02:gs=0.005:bs=-0.02,") if GRADE else ""
+      "colorbalance=rs=0.02:gs=0.005:bs=-0.02,") if GRADE is True else ""
+# "grade":"auto" (بموافقة المستخدم بعد 25_scopes.py): يصحّح المشكلة المقاسة فقط (معتم، مائل، باهت)
+if GRADE == "auto":
+    _sp = os.path.join(W, "scopes.json")
+    if not os.path.exists(_sp):
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "25_scopes.py"), W])
+    _fix = json.load(open(_sp)).get("fix", "") if os.path.exists(_sp) else ""
+    _g = (_fix + ",") if _fix else ""
+    print("التصحيح المقاس:", _fix or "لا يحتاج — الصورة سليمة")
 # ⚠️ مصدر آيفون HDR يجي موسوماً bt2020/HLG — أي متصفح يحترم الوسم ويطلّع صورة برتقالية.
 # setparams يعيد الوسم لـbt709 فتطلع الألوان طبيعية بكل مكان.
 fc.append("[vc]fps=30," + _g +
           "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709,format=yuv420p[vo]")
-print("التدرّج اللوني:", "مفعّل" if GRADE else "مطفي (ألوان أصلية)")
+print("التدرّج اللوني:", {True: "مفعّل", "auto": "تصحيح مقاس"}.get(GRADE, "مطفي (ألوان أصلية)"))
 print("الإيقاع:", "هادئ (زوم أخف، 4 ثوانٍ على الأقل)" if CALM else "عادي")
 fc.append("[ac]afade=t=in:st=0:d=0.06,dynaudnorm=f=200:g=5:p=0.9[ao]")
 sys.exit(subprocess.call(["ffmpeg","-v","error","-stats","-i",SRC,"-filter_complex",";".join(fc),

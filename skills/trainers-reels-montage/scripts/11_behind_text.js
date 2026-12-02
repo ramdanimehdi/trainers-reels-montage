@@ -80,6 +80,13 @@ for(const [f0,f1] of ranges){
     ' -start_number '+f0+' -y '+JSON.stringify(W+'bt/person/%05d.png'),{stdio:'pipe'});
 }
 
+/* 4ب) MATTE=soft: قصّ BiRefNet بحواف شعر ناعمة يستبدل قصّ الماك (أبطأ بكثير: ~13 ث للفريم) — scripts/44_matte.py */
+if((process.env.MATTE||'').toLowerCase()==='soft'){
+  for(const [f0,f1] of ranges){
+    const r=cp.spawnSync('python3',[SC+'44_matte.py',W,String(f0),String(f1)],{stdio:'inherit'});
+    if(r.status===10){ console.log('ℹ️ القصّ الناعم غير مثبّت (pip3 install rembg onnxruntime pymatting) — بقي قصّ الماك'); break; }
+  }
+}
 const meta=JSON.parse(fs.readFileSync(W+'bt/mask/meta.json','utf8'));
 const faces={};
 for(const m of meta) if(m.face) faces[parseInt(m.f,10)]=m.face;

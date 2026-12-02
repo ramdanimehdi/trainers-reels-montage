@@ -4,7 +4,15 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
-## الجديد في هذا الإصدار
+## الجديد في 2.1 (أدوات من بلاجن ماجد، مجانية وتعمل على جهازك) — [الدليل](skills/trainers-reels-montage/references/majed-6x-tools.md)
+- **«انسخ هذا الأسلوب»:** أرسل رابط ريل أعجبك فيُقاس إيقاع القص والألوان وتُستخرج لوحات فريمات، ثم يُطبَّق الأسلوب بهويتك.
+- **صفحتك داخل جوال:** تصوير صفحة الهبوط أو الفانل وعرضها داخل جوال أو متصفح أو لابتوب بزوم ونقرة، أو **بأجهزة ثلاثية الأبعاد** تدور وتلمع.
+- **قصّ شعر ناعم** (BiRefNet) للكلمة التي تمرّ خلف الرأس، بلا هالة.
+- **معاينة الغلاف على الجوال** كما يظهر في تبويب الريلز والبروفايل.
+- **فحص الإضاءة والألوان** مع تصحيح مقاس بموافقتك.
+- **سكيل ستوري بورد** (`trainers-storyboard`): السكريبت مقسوم على اللقطات مع رسمة لكل لقطة.
+
+## الجديد في 2.0
 - **ريل موشن من الصوت فقط** (`skills/trainers-reels-montage/scripts/audio-reel/`): تسجيل صوتي + نصه ← تنقية ← تفريغ ← خطة مشاهد يوافق عليها المستخدم ← ريل كامل بالموشن جرافيك ← غلاف ← محرر نشر. [الدليل](skills/trainers-reels-montage/references/audio-reel.md)
 - **إزالة الصدى** بـDPDFNet (يخفض صدى الغرفة 10–12 dB ويحفظ نهايات الكلمات) مع مقارنة قبل/بعد. [الدليل](skills/trainers-reels-montage/references/dereverb.md)
 - **مكتبة الحركات 6.11** (`motion/`): 75 حركة من معرض ماجد (MIT) + مبادئ ديزني للتوقيت، عمق الميدان، فيزياء Rapier (كلمات تسقط وتتكدّس بصوت الارتطام)، وخط الشعرة — بخط المدرب وألوانه، مع مختبر معاينة مرقّم. [الدليل](skills/trainers-reels-montage/references/motion-6.11.md)
@@ -59,6 +67,7 @@
 | `…/templates/` | قالب المشاهد، الغلاف، ومحرر النشر عبر GoHighLevel |
 | `…/references/` | الأدلة |
 | `…/fonts/` | خط Cairo |
+| `skills/trainers-storyboard/` | سكيل الستوري بورد |
 
 ## المتطلبات
 
@@ -67,6 +76,7 @@
 - Node.js وnpm
 - Chrome أو Chromium
 - `openai-whisper` (مسار الفيديو)
+- اختياري: `yt-dlp` («انسخ هذا الأسلوب»)، و`rembg onnxruntime pymatting` (قصّ الشعر الناعم)
 - اختياري لمسار الموشن من الصوت: `sherpa-onnx` (إزالة الصدى والتفريغ)، و`playwright` أو `puppeteer-core` مع Chrome
 
 افحص البيئة أولًا:
@@ -108,6 +118,8 @@ bash skills/trainers-reels-montage/scripts/12_init_work.sh ./work/my-reel /path/
 المستودع متاح للمدربين للاستفادة منه مجاناً، ولم يُضف له ترخيص إعادة استخدام عام بعد. المكوّنات الخارجية بتراخيصها المرفقة:
 - `motion/moves.js` ومقاطع من محرّكه: [majedphotos/video-ad-editor](https://github.com/majedphotos/video-ad-editor) — MIT (`motion/LICENSE-majed.txt`).
 - `motion/vendor/rapier/`: Rapier 2D — Apache-2.0 (الرخصة معه).
+- أدوات 2.1 (`24`، `25`، `27`، `30`، `31`، `34`، `44`، `motion/device3d.html`) وسكيل `trainers-storyboard`: [majedphotos/video-ad-editor](https://github.com/majedphotos/video-ad-editor) و[majedphotos/majed-plugins](https://github.com/majedphotos/majed-plugins) — MIT.
+- `motion/vendor/three/`: three.js — MIT (الرخصة معه).
 - `fonts/`: خط Cairo — SIL OFL 1.1 (`fonts/LICENSE-Cairo-OFL.txt`).
 - مراجع HyperFrames (Apache 2.0) وLemo (MIT) في `references/free-motion-sources/`.
 
