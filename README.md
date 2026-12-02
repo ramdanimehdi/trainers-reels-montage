@@ -1,8 +1,8 @@
 # مونتاج ريلز المدربين
 
-سكيل مجاني من إعداد **مهدي رمضاني** للمدربين والخبراء: يحوّل فيديو المتحدث، أو **تسجيله الصوتي وحده**، إلى ريل عربي عمودي قابل للتعديل بكابشن RTL وموشن جرافيك، ثم يُنشر عبر **GoHighLevel**. يعمل مع ChatGPT وClaude.
+سكيل مجاني من إعداد **مهدي رمضاني** للمدربين والخبراء: يحوّل فيديو المتحدث، أو **تسجيله الصوتي وحده**، إلى ريل عربي عمودي قابل للتعديل بكابشن RTL وموشن جرافيك، ثم يُنشر عبر **GoHighLevel**. يعمل مع أي وكيل ذكاء اصطناعي يقرأ ملفات `SKILL.md` (معيار Agent Skills المفتوح): Claude Code وتطبيق Claude وChatGPT وCodex وGemini CLI وCursor وغيرها.
 
-> كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». صار بلاجن لـClaude، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
+> كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
 ## الجديد في هذا الإصدار
 - **ريل موشن من الصوت فقط** (`skills/trainers-reels-montage/scripts/audio-reel/`): تسجيل صوتي + نصه ← تنقية ← تفريغ ← خطة مشاهد يوافق عليها المستخدم ← ريل كامل بالموشن جرافيك ← غلاف ← محرر نشر. [الدليل](skills/trainers-reels-montage/references/audio-reel.md)
@@ -43,7 +43,9 @@
 
 **Claude Cowork / تطبيق Claude:** من إعدادات الإضافات (Plugins) أضف المستودع نفسه كمصدر `ramdanimehdi/trainers-reels-montage` ثم ثبّت الإضافة.
 
-**ChatGPT أو بلا تثبيت:** السكيل كاملاً في المجلد `skills/trainers-reels-montage/` (فيه `SKILL.md` والأدوات والمراجع). اضغطه ملفاً مضغوطاً وارفعه لـChatGPT، أو انسخه إلى `~/.claude/skills/`.
+**أي وكيل آخر (ChatGPT، Codex، Gemini CLI، Cursor…):** السكيل كاملاً في المجلد `skills/trainers-reels-montage/` (فيه `SKILL.md` والأدوات والمراجع)، ولا يعتمد على أداة بعينها:
+- **وكيل يعمل على جهازك (Codex، Gemini CLI، Cursor، Claude Code بلا بلاجن):** انسخ المجلد إلى مجلد السكيلات عند وكيلك (في Claude Code: `~/.claude/skills/`). وإن كان وكيلك لا يدعم السكيلات، استنسخ المستودع كاملاً وافتح الوكيل داخله: ملف `AGENTS.md` في الجذر يوجّهه إلى السكيل.
+- **وكيل في المتصفح (ChatGPT، تطبيق Claude):** اضغط المجلد ملفاً مضغوطاً وارفعه في المحادثة أو في إعدادات السكيلات.
 
 ثم قل: «اعمل مونتاج لهذا الفيديو» أو «حوّل هذا الصوت إلى ريل موشن».
 
@@ -111,7 +113,7 @@ bash skills/trainers-reels-montage/scripts/12_init_work.sh ./work/my-reel /path/
 
 ---
 
-**Trainers' Reels Montage** (by Mehdi Ramdani, free for trainers) — an Arabic-first, RTL-aware reels editing skill for ChatGPT and Claude with a local rendering pipeline: cut planning, timed captions, safe-zone checks, audio mastering and de-reverb, motion graphics (incl. a voice-only motion-reel mode), visual QA, covers, SRT export, and a local Chrome editor that publishes through GoHighLevel. No credentials or account identifiers are included; the GHL token and Location ID stay in the user's browser.
+**Trainers' Reels Montage** (by Mehdi Ramdani, free for trainers) — an Arabic-first, RTL-aware reels editing skill that works with any agent that reads `SKILL.md` (Claude, ChatGPT, Codex, Gemini CLI, Cursor…), with a local rendering pipeline: cut planning, timed captions, safe-zone checks, audio mastering and de-reverb, motion graphics (incl. a voice-only motion-reel mode), visual QA, covers, SRT export, and a local Chrome editor that publishes through GoHighLevel. No credentials or account identifiers are included; the GHL token and Location ID stay in the user's browser.
 
 
 ## إضافات موشن مجانية اختيارية
