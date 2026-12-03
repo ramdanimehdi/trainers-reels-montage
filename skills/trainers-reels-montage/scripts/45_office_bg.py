@@ -2,12 +2,13 @@
 """🏢 خلفية مكتبية خلف المتحدث — اختيارية، وبعمق حقيقي حتى لا يبدو «ملصوقاً».
 
   python3 45_office_bg.py <work> list                                  ← الخلفيات الجاهزة
-  python3 45_office_bg.py <work> preview --bg <اسم|صورة> [--depth 0.6] [ثوانٍ…]  ← لوحة معاينة فقط (لا يلمس vfr)
-  python3 45_office_bg.py <work> apply   --bg <اسم|صورة> [--depth 0.6] [--from ث --to ث]
+  python3 45_office_bg.py <work> preview --bg <اسم|صورة> [--depth 0.6] [--dark-edge 0..1] [ثوانٍ…]  ← لوحة معاينة فقط (لا يلمس vfr)
+  python3 45_office_bg.py <work> apply   --bg <اسم|صورة> [--depth 0.6] [--dark-edge 0..1] [--from ث --to ث]
   python3 45_office_bg.py <work> off                                   ← يرجع الفريمات الأصلية
 
   --bg: خلفية جاهزة (wood · library · window · studio · green · glass) أو مسار صورة يرسلها المدرب (مكتبه مثلاً).
   --depth 0..1: قوة الإحساس بالمسافة (ضبابية الخلفية + الظل + الحركة). الافتراضي 0.6.
+  --dark-edge 0..1: معالجة الهالة الفاتحة حول الرأس أمام خلفية داكنة. تُحسب تلقائياً من سطوع الخلفية (0 = معطّلة).
 
 يعمل على <work>/vfr (بعد 03_cut_zoom واستخراج الفريمات، وقبل 11_behind_text و04_render_frames).
 النسخة الأصلية تُحفظ مرة واحدة في <work>/vfr_orig، فإعادة التطبيق بخلفية أخرى تبدأ دائماً من الأصل.
@@ -78,6 +79,19 @@ def ambient(bg):
     return bg[int(h * 0.05):int(h * 0.6)].mean(axis=(0, 1))
 
 
+def dark_weight(bg):
+    """0..1: كم الخلفية داكنة خلف الرأس والكتفين. أمام الداكن تظهر حافة الغرفة القديمة هالةً فاتحة."""
+    h = bg.shape[0]
+    r = bg[int(h * 0.05):int(h * 0.6)]
+    lum = r[..., 0] * 0.2126 + r[..., 1] * 0.7152 + r[..., 2] * 0.0722
+    return float(np.clip((0.40 - np.median(lum)) / 0.20, 0, 1))
+
+
+def edge_matte(m, size, blur):
+    """قناع مضيَّق (MinFilter) بحافة ناعمة."""
+    return Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(size)).filter(ImageFilter.GaussianBlur(blur))
+
+
 # ───────────────────────────── الأقنعة
 
 def build_masks(W, src_dir, mdir):
@@ -133,8 +147,8 @@ def face_scales(mdir, ids):
 G = {}
 
 
-def _init(bg, amb, depth, src_dir, mdir, out_dir, n):
-    G.update(bg=bg, amb=amb, depth=depth, src=src_dir, mdir=mdir, out=out_dir, n=n)
+def _init(bg, amb, depth, src_dir, mdir, out_dir, n, dark=0.0):
+    G.update(bg=bg, amb=amb, depth=depth, src=src_dir, mdir=mdir, out=out_dir, n=n, dark=dark)
 
 
 def _mask(i):
@@ -159,7 +173,10 @@ def compose(job):
     if not ms:
         Image.fromarray((a * 255).astype(np.uint8)).save(dst, quality=93); return
     m = np.median(np.stack(ms), axis=0) if len(ms) == 3 else ms[-1]
-    mi = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.3))
+    dw = G["dark"]
+    mi = edge_matte(m, 3, 1.3)
+    if dw > 0:                                                          # خلفية داكنة: تضييق أكبر يقصّ الحافة الفاتحة
+        mi = Image.blend(mi, edge_matte(m, 7, 1.2), dw)
     m = np.asarray(mi, np.float32)[..., None] / 255
 
     # 4) الخلفية تتحرك أبطأ وتكبر أقل (parallax) + انجراف بطيء
@@ -187,8 +204,11 @@ def compose(job):
     inv = Image.fromarray(((1 - m[..., 0]) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(10))
     wrap = (np.asarray(inv, np.float32) / 255)[..., None] * m
     bl = np.asarray(bgi.filter(ImageFilter.GaussianBlur(14)), np.float32) / 255
-    k = 0.35 + 0.25 * d
+    k = (0.35 + 0.25 * d) * (1 - dw) + 0.12 * dw                        # أمام الداكن يكاد لا يوجد ضوء يلتفّ
     p = p * (1 - wrap * k) + (1 - (1 - p) * (1 - bl)) * (wrap * k)      # screen ناعم على الأطراف
+    if dw > 0:                                                          # تعتيم حلقة الحافة حتى تختفي الهالة
+        inner = np.asarray(edge_matte(np.asarray(mi, np.float32) / 255, 9, 2.5), np.float32)[..., None] / 255
+        p = p * (1 - 0.45 * dw * np.clip(m - inner, 0, 1))
 
     out = b * (1 - m) + p * m
     # 6) حبيبات موحّدة (ثابتة البذرة لكل فريم)
@@ -212,15 +232,19 @@ def run(W, a, mode):
     mdir = os.path.join(W, "bgmask")
     build_masks(W, src, mdir)
     bg = load_bg(spec, depth); amb = ambient(bg)
+    dark = max(0.0, min(1.0, opt(a, "--dark-edge", dark_weight(bg), float)))
+    if dark > 0:
+        print("🌒 خلفية داكنة: أعالج هالة الحواف (%.2f)" % dark)
     sc = face_scales(mdir, ids)
     if mode == "preview":
-        ts = [float(x) for x in a if x.replace(".", "", 1).isdigit()] or [len(ids) / 30 * f for f in (0.1, 0.4, 0.7, 0.95)]
+        skip = {k + 1 for k, x in enumerate(a) if x.startswith("--")}      # قيم الخيارات ليست ثوانيَ معاينة
+        ts = [float(x) for k, x in enumerate(a) if k not in skip and x.replace(".", "", 1).isdigit()] or [len(ids) / 30 * f for f in (0.1, 0.4, 0.7, 0.95)]
         out_dir = os.path.join(W, "bgprev"); os.makedirs(out_dir, exist_ok=True)
         jobs = []
         for t in ts:
             i = max(1, min(len(ids), int(t * 30) + 1))
             jobs.append((i, t, sc.get("%05d" % i, 1.0), os.path.join(out_dir, "%s_%05d.jpg" % (os.path.basename(spec).split(".")[0], i))))
-        _init(bg, amb, depth, src, mdir, out_dir, len(ids))
+        _init(bg, amb, depth, src, mdir, out_dir, len(ids), dark)
         for j in jobs:
             compose(j)
         tiles = []
@@ -251,13 +275,13 @@ def run(W, a, mode):
             shutil.copyfile(os.path.join(orig, sid + ".jpg"), dst); copied += 1
     print("🏢 أركّب الخلفية «%s» على %d فريم (عمق %.1f)…" % (spec, len(jobs), depth), flush=True)
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1), initializer=_init,
-                             initargs=(bg, amb, depth, orig, mdir, None, len(ids))) as ex:
+                             initargs=(bg, amb, depth, orig, mdir, None, len(ids), dark)) as ex:
         for n, _ in enumerate(ex.map(compose, jobs, chunksize=8), 1):
             if n % 150 == 0:
                 print("  %d/%d" % (n, len(jobs)), flush=True)
     st = os.path.join(W, "theme.json")
     th = json.load(open(st)) if os.path.exists(st) else {}
-    th["officeBg"] = {"bg": spec, "depth": depth, "from": t0, "to": None if t1 >= 1e9 else t1}
+    th["officeBg"] = {"bg": spec, "depth": depth, "darkEdge": round(dark, 2), "from": t0, "to": None if t1 >= 1e9 else t1}
     json.dump(th, open(st, "w"), ensure_ascii=False, indent=1)
     print("✅ vfr جاهز بالخلفية الجديدة (الأصل في vfr_orig). الآن: 04_render_frames.js <work> all --force")
     return 0
