@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """الخطوة 14: محرر الريل + النشر عبر GoHighLevel — ملف HTML واحد يعمل من القرص في كروم.
-python3 a14_editor.py <work> --title "اسم الريل" [--final reel_ed.mp4] [--out <ملف>] [--name reel-name.mp4]
+python3 a14_editor.py <work> --title "اسم الريل" [--out <ملف>] [--name reel-name.mp4] [--clean <مجلد فريمات|فيديو>] [--final <ملف>] [--max-mb 100]
 يضمّن داخل الملف:
-  • محرك الرسم نفسه (compose.html) فوق فيديو معاينة خفيف ← ما يراه المستخدم هو ما سيخرج
+  • محرك الرسم نفسه (compose.html) فوق فيديو معاينة واضح 720×1280 ← ما يراه المستخدم هو ما سيخرج
   • بطاقات الكابشن قابلة للتعديل (نص، توقيت، إخفاء، تقسيم، دمج) + سحب/تحجيم كل مشهد + ملاحظات على الفريم + لون/إضاءة
   • الريل النهائي (--final) والغلاف cover.jpg لرفعهما إلى HighLevel بزر واحد: مسودة / نشر مباشر / بعد دقيقة / مجدول
   • نص المنشور من post.txt
 ⛔ لا يُكتب داخل الملف أي توكن أو معرّف حساب: المستخدم يلصق Private Integration Token و Location ID مرة واحدة،
    فيُحفظان في localStorage متصفحه فقط، ويجلب المحرر حساباته حيّةً من Social Planner.
-الحجم: اجعل --final بمعدل ~2000k (ريل 50 ث ≈ 13 م.ب) حتى يبقى المحرر < 30 م.ب. الافتراضي: يصنع reel_ed.mp4 من reel.mp4 تلقائياً.
+الجودة: ملف التنزيل والرفع داخل المحرر هو reel.mp4 نفسه بلا إعادة ضغط. يُعاد ترميزه (reel_ed.mp4) فقط إن تجاوز --max-mb (100 م.ب).
+--clean: فيديو المعاينة بلا كابشن (مجلد فريمات %05d.jpg بمعدل 30، أو ملف فيديو) لمشاريع يرسم فيها compose.html فوق صورة المتحدث؛
+        بدونه تُصنع المعاينة من الملف النهائي. الحجم المعتاد: ريل 80 ث ≈ 55 م.ب، وهذا مقبول.
 """
 import sys, os, json, base64, subprocess
 import numpy as np
@@ -18,14 +20,28 @@ W = os.path.abspath(sys.argv[1]); ROOT = os.path.abspath(os.path.join(os.path.di
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 J = lambda f: os.path.join(W, f)
 TITLE = arg('--title', 'ريل جديد'); NAME = arg('--name', 'reel.mp4'); OUT = arg('--out', J('محرر-' + TITLE.replace(' ', '-') + '.html'))
+BT709 = ['-color_range', 'tv', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709']
 FINAL = arg('--final')
-if not FINAL:
-    FINAL = J('reel_ed.mp4')
-    if not os.path.exists(FINAL):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', J('reel.mp4'), '-c:v', 'libx264', '-b:v', '1950k', '-maxrate', '3000k', '-bufsize', '6000k', '-preset', 'slow',
-                        '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', FINAL], check=True)
+if not FINAL:   # الملف المسلَّم نفسه: ما يُنزَّل ويُرفع من المحرر بجودته الكاملة
+    FINAL = J('reel.mp4'); MAXMB = float(arg('--max-mb', '100'))
+    if os.path.getsize(FINAL) > MAXMB * 1048576:   # الريلات الطويلة جداً فقط
+        dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', FINAL], capture_output=True, text=True, check=True).stdout)
+        vk = max(900, int(MAXMB * 0.93 * 8 * 1048576 / 1000 / dur - 160))
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', FINAL, '-c:v', 'libx264', '-b:v', '%dk' % vk, '-maxrate', '%dk' % (vk * 3 // 2), '-bufsize', '%dk' % (vk * 3), '-preset', 'slow',
+                        '-pix_fmt', 'yuv420p', *BT709, '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', J('reel_ed.mp4')], check=True)
+        print('⚠ reel.mp4 أكبر من %d م.ب: ضُمّنت نسخة %dk' % (MAXMB, vk)); FINAL = J('reel_ed.mp4')
 PREV = J('prev_clean.mp4')
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', FINAL, '-vf', 'scale=432:768', '-c:v', 'libx264', '-b:v', '60k', '-preset', 'slow', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', PREV], check=True)
+CLEAN = arg('--clean')
+if CLEAN:
+    C = CLEAN if os.path.exists(CLEAN) else J(CLEAN)
+    assert os.path.exists(C), ('لا يوجد --clean', CLEAN)
+    frames = os.path.isdir(C)
+    src = (['-framerate', '30', '-i', os.path.join(C, '%05d.jpg')] if frames else ['-i', C]) + ['-i', FINAL, '-map', '0:v', '-map', '1:a', '-shortest']
+    vf = 'scale=720:1280:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p' if frames else 'scale=720:1280,format=yuv420p'
+else:
+    src = ['-i', FINAL]; vf = 'scale=720:1280,format=yuv420p'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', *src, '-vf', vf, '-c:v', 'libx264', '-b:v', '1100k', '-maxrate', '2200k', '-bufsize', '4400k', '-g', '30', '-preset', 'slow', *BT709,
+                '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', PREV], check=True)
 th = json.load(open(J('theme.json'), encoding='utf-8')) if os.path.exists(J('theme.json')) else {}
 FONT = th.get('font', 'Cairo'); key = FONT.lower().replace(' ', '-')
 fdir = J('fonts') if os.path.isdir(J('fonts')) else os.path.join(ROOT, 'fonts')
@@ -64,4 +80,4 @@ left = [k for k in rep if k in s]
 assert not left, ('لم تُملأ', left)
 open(OUT, 'w', encoding='utf-8').write(s)
 mb = os.path.getsize(OUT) / 1e6
-print('✓ %s — %.1f م.ب%s' % (OUT, mb, ' ⚠ أكبر من 30 م.ب: خفّض --final' if mb > 30 else ''))
+print('✓ %s — %.1f م.ب%s' % (OUT, mb, ' ⚠ أكبر من 160 م.ب: خفّض --max-mb' if mb > 160 else ''))
