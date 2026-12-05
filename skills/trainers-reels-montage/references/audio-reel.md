@@ -12,7 +12,7 @@
 4. **البناء:** `segs.json` ← `a04_caps.py` ← `body.js` (من `templates/motion-body.example.js`) ← `a05_build.py` ← معاينة `a06_render.js preview …` ← لوحة لقطات تُفحص بالعين ← الإصلاح ← الرندر الكامل.
 5. **الصوت النهائي:** `a07_sfx_events.js` ← `a08_sfx.py` ← `a09_mix.py` (‎-14 LUFS، ذروة ≤ ‎-1.5).
 6. **الإخراج والفحص:** `a11_encode_fit.sh` (يشغّل `a12_finalcheck.py` آلياً — ❌ = لا تسلّم) ← `scripts/qa_sheet.py` على الريل والغلاف.
-7. **الغلاف والمحرر:** `a13_cover.js` ← `a14_editor.py` (محرر + نشر عبر GoHighLevel). انظر `references/ghl-publishing.md`.
+7. **الغلاف والمحرر:** `a13_cover.js` ← `a14_editor.py` (محرر + نشر عبر GoHighLevel بشروط كل منصة؛ وللمحررات الأقدم `a15_ghl_rules.py`). انظر `references/ghl-publishing.md`.
 
 إذا قال المستخدم إنه سيرسل الغلاف: سلّم معاينة 720p أولاً، واطلب «أرسل الغلاف»، ولا تسلّم النهائي قبل وصوله.
 

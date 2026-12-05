@@ -7,6 +7,7 @@ python3 a14_editor.py <work> --title "اسم الريل" [--out <ملف>] [--nam
   • بطاقات الكابشن قابلة للتعديل (نص، توقيت، إخفاء، تقسيم، دمج) + سحب/تحجيم كل مشهد + ملاحظات على الفريم + لون/إضاءة
   • الريل النهائي (--final) والغلاف cover.jpg لرفعهما إلى HighLevel بزر واحد: مسودة / نشر مباشر / بعد دقيقة / مجدول
   • نص المنشور من post.txt
+  • شروط النشر لكل منصة (templates/ghl-rules.js) عبر a15_ghl_rules.py
 ⛔ لا يُكتب داخل الملف أي توكن أو معرّف حساب: المستخدم يلصق Private Integration Token و Location ID مرة واحدة،
    فيُحفظان في localStorage متصفحه فقط، ويجلب المحرر حساباته حيّةً من Social Planner.
 الجودة: ملف التنزيل والرفع داخل المحرر هو reel.mp4 نفسه بلا إعادة ضغط. يُعاد ترميزه (reel_ed.mp4) فقط إن تجاوز --max-mb (100 م.ب).
@@ -15,6 +16,8 @@ python3 a14_editor.py <work> --title "اسم الريل" [--out <ملف>] [--nam
 """
 import sys, os, json, base64, subprocess
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from a15_ghl_rules import add_rules
 
 W = os.path.abspath(sys.argv[1]); ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
@@ -78,6 +81,6 @@ s = s.replace('/*@@FONTFACE@@*/', '@@FONTFACE@@').replace('/*@@ENGINE@@*/', '@@E
 for k, v in rep.items(): s = s.replace(k, v)
 left = [k for k in rep if k in s]
 assert not left, ('لم تُملأ', left)
-open(OUT, 'w', encoding='utf-8').write(s)
+open(OUT, 'wb').write(add_rules(s.encode('utf-8')))   # شروط النشر لكل منصة، ومعها زر الرفع
 mb = os.path.getsize(OUT) / 1e6
 print('✓ %s — %.1f م.ب%s' % (OUT, mb, ' ⚠ أكبر من 160 م.ب: خفّض --max-mb' if mb > 160 else ''))
