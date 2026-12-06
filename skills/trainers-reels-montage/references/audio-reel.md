@@ -18,6 +18,9 @@
 
 ## ستايلات جاهزة
 - **العجلة** (`templates/motion-body.wheel.js`): لفكرة من 3 إلى 8 أجزاء؛ يُعبّأ بلا كتابة رسم. `references/wheel-style.md`.
+- **المقطع الجانبي** (`templates/motion-body.cutaway.js`): رسمة ثنائية الأبعاد واحدة بكاميرا تتنقل، مسار فيه من 2 إلى 8 ثغرات تُسدّ واحدة واحدة. `references/cutaway-style.md`.
+- **الخريطة** (`templates/motion-body.map.js`): وجه المتحدث بالتناوب مع خريطة مطبوعة يرسمها قلم رقمياً. ريل فيه وجه: يُرسم بـ`a06f_render_face.js`. `references/map-style.md`.
+- **الإعلان: وجه + شاشات موشن** (`templates/motion-body.ad2.js`): 12 نوع مشهد (مفتاح، بطاقات، خطوات، أدوات…) والنص الكبير هو الكابشن. يُبنى بـ`ad2_faceframes.py` ثم `ad2_build.py` ثم `ad2_render.js`. `references/ad2-style.md`.
 
 ## الأوامر
 ```bash
