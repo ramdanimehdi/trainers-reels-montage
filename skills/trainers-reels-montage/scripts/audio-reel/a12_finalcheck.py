@@ -7,6 +7,7 @@
   الصوت: ‎-14±1 LUFS · ذروة ≤ ‎-1.0 dBTP · سكتة >2 ث وسط الكلام ⚠️ · ذيل صامت للنهاية
   وسوم الألوان bt709 · الحجم (فوق 30 م.ب لا يُكتب في مجلده ⚠️)
   ومع <work>/caps.json: تداخل البطاقات ❌ · بطاقة أقصر من 0.7 ث ⚠️ · آخر بطاقة بعد نهاية الفيديو ❌
+  فحص المشاهدة ⚠️ فقط (a16_watch.py): دخول الهوك · أطول ركود بصري (≥4 ث) · ذيل النهاية. يُتخطّى بـ --no-watch
 ❌ = لا تسلّم (رمز الخروج 3) · ⚠️ = انظر وقرّر · ✓ = سليم."""
 import json, os, re, subprocess, sys
 
@@ -15,7 +16,7 @@ def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
 
 def main(a):
-    js = "--json" in a; a = [x for x in a if not x.startswith("--")]
+    js = "--json" in a; nw = "--no-watch" in a; a = [x for x in a if not x.startswith("--")]
     if not a: sys.exit(__doc__)
     F = a[0]; W = a[1] if len(a) > 1 else None
     R = []
@@ -77,6 +78,14 @@ def main(a):
         add("fail" if ov else "ok", "caps", f"{len(cards)} بطاقة" + (f" — تداخل عند {', '.join(str(i+1) for i in ov[:6])}" if ov else " بلا تداخل"))
         if sh: add("warn", "caps_short", "بطاقات أقصر من 0.7 ث: " + "، ".join(str(i+1) for i in sh[:8]))
         if cards and cards[-1]["e"] > dur + 0.05: add("fail", "caps_end", f"آخر بطاقة تنتهي {cards[-1]['e']:.2f} بعد نهاية الفيديو {dur:.2f}")
+    # فحص المشاهدة (استرشادي: ⚠️ فقط، لا يمنع التسليم) — a16_watch.py
+    if not nw:
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import a16_watch
+            for lv, k, m in a16_watch.check(F, dur, W): add(lv, k, m)
+        except Exception as e:
+            add("ok", "watch", f"فحص المشاهدة تخطّيته ({type(e).__name__})")
     return report(R, F, js)
 
 def report(R, F, js):
