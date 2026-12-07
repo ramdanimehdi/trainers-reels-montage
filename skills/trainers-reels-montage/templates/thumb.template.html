@@ -1,0 +1,125 @@
+<!doctype html><html><head><meta charset="utf-8"><style>/*@@FONTFACE@@*/
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;overflow:hidden}
+#s{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;direction:rtl;transform-origin:0 0}
+.t{position:absolute;font-weight:900;line-height:1.14;white-space:nowrap}
+.t>div{display:block}
+.t>div+div{margin-top:.16em}
+.hl{display:inline-block;padding:0 .2em .05em;border-radius:.18em;line-height:1.12}
+.mk{display:inline-block;width:.78em;height:.78em;border-radius:50%;border:.07em solid #fff;vertical-align:middle;margin-inline-end:.18em;position:relative;top:-.06em}
+.mk svg{width:100%;height:100%;display:block}
+img.me{position:absolute;display:block}
+</style></head><body><div id="s"></div><script>
+/* ثمبنيل يوتيوب 1280×720 — ثلاث أفكار (A وجه + كلمة كبيرة · B تباين أو قبل/بعد · C رقم أو شيء بدائرة وسهم).
+   المحتوى من window.THUMB (يكتبه scripts/audio-reel/a19_thumb.js)، والألوان والخط من theme.json.
+   قواعد القراءة على الجوال (references/thumbnails.md): العنوان ≥ 120px، وأي نص ≥ 96px، ولا نص في الزاوية السفلى اليمنى
+   (310×145، مكان مدة الفيديو)، ولا كلمة على الوجه. go() يرسم ويعيد تقريراً بالأحجام والتحذيرات. */
+var T=window.THUMB||{}, TH=T.theme||{}, F=TH.font||'Cairo';
+var BG=TH.bg||'#0B1428', BG2=TH.bg2||'#1A2A4A', INK=TH.ink||'#F8F7F4', ACC=TH.acc||'#E8610A', NAV=TH.navy||'#14213D', RED='#D64545', GRN='#2FA866';
+var S=document.getElementById('s'), REP={texts:[],warn:[],person:null};
+var ZONE={x:970,y:575,w:310,h:145};   // مكان مدة الفيديو في يوتيوب
+var OUTLINE='drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 22px 34px rgba(0,0,0,.5))';
+function el(tag,css,html,parent){var e=document.createElement(tag);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;(parent||S).appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rgb(h){h=String(h).replace('#','');if(h.length==3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255]}
+function rgba(h,a){return 'rgba('+rgb(h).join(',')+','+a+')'}
+function shade(h,k){return 'rgb('+rgb(h).map(function(v){return Math.round(v*k)}).join(',')+')'}
+function seg(L,mode){return L.map(function(s){var t=esc(s.t);if(!s.hl||mode=='plain')return t;
+  return mode=='pill'?'<span class="hl" style="background:'+ACC+';color:#fff">'+t+'</span>':'<span style="color:'+ACC+'">'+t+'</span>'}).join('')}
+function block(lines,mode){return lines.map(function(L){return '<div>'+seg(L,mode)+'</div>'}).join('')}
+function plain(lines){return lines.map(function(L){return L.map(function(s){return s.t}).join('')}).join(' ').replace(/\s+/g,' ').trim()}
+function fit(box,maxW,maxH,hi,lo){var px=hi;for(;px>lo;px-=2){box.style.fontSize=px+'px';if(box.offsetWidth<=maxW&&box.offsetHeight<=maxH)break;}box.style.fontSize=px+'px';return px}
+function txt(css,html,color,shadow){var b=el('div',css+';color:'+color+(shadow?';text-shadow:'+shadow:''),html);b.className='t';return b}
+function reg(box,role,min,px){REP.texts.push({role:role,min:min,px:px,s:box.innerText.replace(/\s*\n\s*/g,' / '),x:box.offsetLeft,y:box.offsetTop,w:box.offsetWidth,h:box.offsetHeight})}
+var DARK='0 5px 0 rgba(0,0,0,.35),0 12px 38px rgba(0,0,0,.6)';
+function mark(ok){var p=ok?'M11 21 L18 28 L30 13':'M13 13 L27 27 M27 13 L13 27';
+  return '<span class="mk" style="background:'+(ok?GRN:RED)+'"><svg viewBox="0 0 40 40"><path d="'+p+'" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'}
+
+/* الشخص: مقصوص (حد أبيض وظل) أو صورة في إطار إن لم يتوفر القص. side: left|right|center */
+function person(o){var P=T.person;if(!P)return null;
+  if(!P.cut){var w=Math.min(o.maxW*(o.side=='center'?0.6:0.9),470),h=w*1.18,x=o.side=='left'?60:o.side=='right'?1280-w-60:640-w/2,y=720-h-46;
+    var im=el('img','left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;object-fit:cover;object-position:50% 30%;border:10px solid '+INK+';border-radius:28px;box-shadow:0 18px 44px rgba(0,0,0,.5);transform:rotate('+(o.side=='left'?-3:3)+'deg)');
+    im.className='me';im.src=P.url;return {x:x,y:y,w:w,h:h,face:{x:x-10,y:y-10,w:w+20,h:h+20},img:im}}   /* الإطار كله يُعامل معاملة الوجه: لا نص فوقه */
+  var h=o.h,w=P.w*h/P.h;if(w>o.maxW){w=o.maxW;h=P.h*w/P.w}
+  var x=o.side=='left'?(o.dx||0):o.side=='right'?1280-w-(o.dx||0):640-w/2,y=720-h;
+  if(o.faceX!=null&&P.face){var fx=(P.face.x+P.face.w/2)*w/P.w;x=Math.max(-w*0.3,Math.min(o.side=='right'?1280-w*0.7:0,o.faceX-fx));if(o.side=='right')x=Math.max(x,1280-w);}
+  var im=el('img','left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;filter:'+(o.filter||OUTLINE),null,o.parent);im.className='me';im.src=P.url;
+  var k=w/P.w,f=P.face?{x:x+P.face.x*k,y:y+P.face.y*k,w:P.face.w*k,h:P.face.h*k}:null;
+  return {x:x,y:y,w:w,h:h,face:f,img:im}}
+
+/* A — كلمة كبيرة + وجه: الوجه يسار كبير، والعنوان يمين بشريحة على الكلمة المميزة */
+function A(){
+  S.style.background='radial-gradient(ellipse 62% 85% at 24% 62%,'+rgba(ACC,.42)+' 0%,'+rgba(ACC,0)+' 62%),linear-gradient(135deg,'+BG2+' 0%,'+BG+' 72%)';
+  el('div','position:absolute;right:-120px;top:-160px;width:620px;height:620px;border-radius:50%;border:60px solid '+rgba(INK,.04));
+  var pr=person({side:'left',h:720,maxW:860,faceX:330});
+  var edge=pr?(pr.face?Math.max(pr.face.x+pr.face.w+30,pr.x+pr.w*0.62):pr.x+pr.w*0.8):56;
+  var b=txt('right:56px;top:0;text-align:right',block(T.lines,'pill'),INK,DARK);
+  var px=fit(b,Math.min(1280-56-edge,1280-112),ZONE.y-70,210,80);
+  b.style.top=Math.max(44,(ZONE.y-b.offsetHeight)/2-6)+'px';reg(b,'title',120,px);return pr}
+
+/* B — تباين: يمين «قبل» رمادي باهت، يسار «بعد» بلون الهوية، والشخص في الوسط نصفه رمادي.
+   مع --before/--after تظهر الكلمتان بعلامتي ✕ و✓، وبدونهما يُقسم العنوان على الجهتين. */
+function B(){
+  var poly='polygon(700px 0,1280px 0,1280px 720px,580px 720px)';
+  S.style.background='linear-gradient(160deg,'+ACC+' 0%,'+shade(ACC,.62)+' 100%)';
+  el('div','position:absolute;inset:0;background:linear-gradient(200deg,#30374a 0%,#121722 100%);clip-path:'+poly);
+  var pr=person({side:'center',h:620,maxW:640});
+  if(pr&&T.person.cut){var g=el('div','position:absolute;inset:0;clip-path:'+poly);
+    person({side:'center',h:620,maxW:640,parent:g,filter:'grayscale(1) brightness(.72) contrast(1.05) '+OUTLINE});}
+  el('div','position:absolute;left:640px;top:-30px;width:12px;height:780px;background:#fff;transform:translateX(-50%) rotate(9.46deg);box-shadow:0 0 24px rgba(0,0,0,.35)');
+  var R,L,rpx,lpx,faceL=pr&&pr.face?pr.face.x-24:560,faceR=pr&&pr.face?1280-(pr.face.x+pr.face.w)-24:560;
+  if(T.before||T.after){
+    R=txt('right:44px;top:40px;text-align:right',mark(false)+esc(T.before||''),'#D4D8E0',DARK);
+    L=txt('left:44px;top:40px;text-align:left',mark(true)+esc(T.after||''),'#fff',DARK);
+  }else{
+    var sp=T.split;R=txt('right:44px;top:40px;text-align:right',block(sp[0],'color'),'#D4D8E0',DARK);
+    L=txt('left:44px;top:40px;text-align:left',block(sp[1],'plain'),'#fff',DARK);}
+  rpx=fit(R,Math.min(560,faceR),330,190,80);lpx=fit(L,Math.min(560,faceL),330,190,80);
+  var c=Math.min(rpx,lpx);if(Math.max(rpx,lpx)>c*1.25){R.style.fontSize=Math.min(rpx,c*1.25)+'px';L.style.fontSize=Math.min(lpx,c*1.25)+'px';rpx=Math.min(rpx,c*1.25);lpx=Math.min(lpx,c*1.25)}
+  function wrap(b,max,px,min){if(px>=min||!/ /.test(b.innerText.trim()))return px;var old=b.innerHTML,op=px;b.innerHTML=old.replace(/ (?![^<]*>)/g,'<br>');px=fit(b,max,330,190,80);if(px<=op){b.innerHTML=old;px=fit(b,max,330,190,80);}return px}
+  rpx=wrap(R,Math.min(560,faceR),rpx,120);lpx=wrap(L,Math.min(560,faceL),lpx,120);
+  reg(R,'title',T.before?110:120,rpx);reg(L,'title',T.after?110:120,lpx);return pr}
+
+/* C — التركيز على شيء: رقم كبير (--num أو رقم من العنوان) أو صورة شيء (--obj) أو الكلمة المميزة، بدائرة يدوية وسهم من الشخص */
+function roughEllipse(cx,cy,rx,ry){var d='',n=72,a0=-2.2,a1=a0+Math.PI*2+0.5;
+  for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n,j=1+0.02*Math.sin(i*0.33)+0.012*Math.sin(i*0.9+1)+0.07*i/n;
+    d+=(i?'L':'M')+(cx+rx*j*Math.cos(a)).toFixed(1)+' '+(cy+ry*j*Math.sin(a)).toFixed(1)}return d}
+function arrowPath(x1,y1,x2,y2){var mx=(x1+x2)/2+30,my=Math.min(y1,y2)-60,d='M'+x1+' '+y1+' Q'+mx+' '+my+' '+x2+' '+y2;
+  var tx=x2-mx,ty=y2-my,l=Math.hypot(tx,ty);tx/=l;ty/=l;var hx=-ty,hy=tx,s=38;
+  return d+' M'+(x2-tx*s+hx*s*.7)+' '+(y2-ty*s+hy*s*.7)+' L'+x2+' '+y2+' L'+(x2-tx*s-hx*s*.7)+' '+(y2-ty*s-hy*s*.7)}
+function C(){
+  S.style.background='radial-gradient(ellipse 70% 90% at 34% 56%,#ffffff 0%,'+INK+' 55%,'+shade(INK,.86)+' 100%)';
+  var pr=person({side:'right',h:670,maxW:560,dx:-10});
+  var lim=pr?(pr.face?pr.face.x-60:pr.x+pr.w*0.25):1220,top=36,hb=top;
+  if(T.head.length){var H=txt('left:44px;top:'+top+'px;text-align:left',block(T.head,'color'),NAV);
+    var hp=fit(H,lim-44,200,150,80);if(T.head.length>1){var mh0=H.innerHTML,hp0=hp;H.innerHTML='<div>'+T.head.map(function(L){return seg(L,'color')}).join(' ')+'</div>';hp=fit(H,lim-44,200,150,80);if(hp<hp0){H.innerHTML=mh0;hp=fit(H,lim-44,200,150,80)}}reg(H,'title',96,hp);hb=top+H.offsetHeight}
+  var aT=hb+40,aB=700,aL=50,aR=lim,cx=(aL+aR)/2,cy=(aT+aB)/2,mw=aR-aL-210,mh=aB-aT-(T.focus.kind=='obj'?150:110),fb;
+  if(T.focus.kind=='obj'){fb=el('div','position:absolute;background:#fff;border-radius:30px;padding:22px;box-shadow:0 16px 40px rgba(0,0,0,.22);transform:rotate(-3deg)');
+    var im=el('img','display:block;max-width:'+(mw-44)+'px;max-height:'+(mh-44)+'px',null,fb);im.src=T.focus.url;fb._img=im;
+  }else{fb=txt('left:0;top:0;text-align:center',esc(T.focus.text),T.focus.kind=='num'?ACC:NAV,'0 6px 0 rgba(255,255,255,.7),0 14px 30px rgba(0,0,0,.12)');
+    fb.style.direction=T.focus.kind=='num'?'ltr':'rtl';
+    var fp=fit(fb,mw,mh,T.focus.kind=='num'?360:240,96);reg(fb,'focus',T.focus.kind=='num'?140:100,fp)}
+  fb._place=function(){var w=fb.offsetWidth,h=fb.offsetHeight;fb.style.left=(cx-w/2)+'px';fb.style.top=(cy-h/2)+'px';
+    var ry=Math.min(h/2+58,706-cy,cy-hb-6),rx=Math.max(w/2+74,ry*0.9),ex=cx+rx*0.78,ey=cy-ry*0.78,ax1=Math.max(ex+190,Math.min(pr&&pr.face?pr.face.x-34:1180,ex+320)),ay1=Math.max(hb+26,ey-150);
+    var col=T.focus.kind=='num'?NAV:ACC;
+    el('div','position:absolute;inset:0','<svg width="1280" height="720" style="position:absolute;inset:0;overflow:visible"><g transform="rotate(-2 '+cx+' '+cy+')"><path d="'+roughEllipse(cx,cy,rx,ry)+'" fill="none" stroke="'+col+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>'+
+      '<path d="'+arrowPath(ax1,ay1,ex+16,ey-12)+'" fill="none" stroke="'+col+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    if(T.focus.kind=='obj')REP.texts.push({role:'obj',min:0,px:0,s:'[obj]',x:fb.offsetLeft,y:fb.offsetTop,w:w,h:h});
+    else{var r=REP.texts[REP.texts.length-1];r.x=fb.offsetLeft;r.y=fb.offsetTop}};
+  window.__C=fb;return pr}
+
+function hit(a,b){return !(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y)}
+function area(a,b){var w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);return w>0&&h>0?w*h:0}
+window.go=async function(){
+  S.style.fontFamily='"'+F+'",Cairo,sans-serif';if(T.scale&&T.scale!=1)S.style.transform='scale('+T.scale+')';
+  var pr=({A:A,B:B,C:C})[T.v]();
+  await Promise.all([].slice.call(document.images).map(function(i){return i.decode().catch(function(){})}));
+  if(window.__C)window.__C._place();
+  if(pr){REP.person={x:Math.round(pr.x),y:Math.round(pr.y),w:Math.round(pr.w),h:Math.round(pr.h),face:pr.face&&{x:Math.round(pr.face.x),y:Math.round(pr.face.y),w:Math.round(pr.face.w),h:Math.round(pr.face.h)}}}
+  REP.texts.forEach(function(r){
+    if(r.min&&r.px<r.min)REP.warn.push('«'+r.s+'» '+r.px+'px أصغر من '+r.min+'px — قصّر النص');
+    if(hit(r,ZONE))REP.warn.push('«'+r.s+'» في الزاوية السفلى اليمنى (مكان مدة الفيديو)');
+    if(r.x<12||r.y<8||r.x+r.w>1268||r.y+r.h>712)REP.warn.push('«'+r.s+'» يخرج من حافة الصورة');
+    if(pr&&pr.face&&area(r,pr.face)>0.1*pr.face.w*pr.face.h)REP.warn.push('«'+r.s+'» يغطي الوجه')});
+  return REP};
+</script></body></html>

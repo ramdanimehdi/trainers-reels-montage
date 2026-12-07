@@ -1,0 +1,7 @@
+bank.npz — 46 مؤثراً صوتياً حقيقياً بتسعة أنواع (tick hit impact air swish paper pop ding clink).
+الرخصة: CC0 1.0 (ملكية عامة، بلا شرط نسب). المصادر من OpenGameArt:
+  https://opengameart.org/content/100-cc0-sfx
+  https://opengameart.org/content/100-cc0-sfx-2
+  https://opengameart.org/content/swishes-sound-pack
+مصدر كل صوت محفوظ داخل الملف نفسه في المفتاح _index.
+المؤثرات الأخرى في audio.py (whoosh riser impact boom ...) والخلفية الموسيقية مولّدة رياضياً بالكود (numpy/scipy).

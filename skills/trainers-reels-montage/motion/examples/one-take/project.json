@@ -1,0 +1,11 @@
+{
+ "name": "one-take — مثال الونشوت: منصة دورات المدرب (زوم إلى الزر ← زوم للخارج ← لوب)",
+ "fps": 60,
+ "width": 1080,
+ "height": 1920,
+ "bpm": 120,
+ "beatsPerBar": 4,
+ "beatOffset": 0,
+ "post": { "grain": 0.03, "vignette": 0 },
+ "scenes": [ { "id": "s1", "file": "scenes/s1.js", "minDur": 16 } ]
+}

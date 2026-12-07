@@ -1,5 +1,7 @@
 # مكتبة الحركات (103 حركات + 7 أدوات 6.11) — `motion/`
 
+![مكتبة الحركات — مثال وهمي](../../../docs/gallery/motion-library.jpg)
+
 - **المصدر:** `motion/moves.js` و`motion/engine.js` من [majedphotos/video-ad-editor](https://github.com/majedphotos/video-ad-editor) (كوميت `6f77395`، الإصدار 6.11.0) برخصة MIT © 2026 Majed Alzaabi — الرخصة في `motion/LICENSE-majed.txt`. `moves.js` كما هو، محذوف منه فقط 109 wordCoaster (ثلاثي الأبعاد، three.js).
 - **الجسر:** `motion/fxbridge.js` يعطي الحركات السياق الذي تنتظره `FX.<id>(ctx, t, o)` بخط المدرب وألوانه وكلماته من caps.json — بلا three.js.
 - **الفيزياء:** Rapier 0.21 (`motion/vendor/rapier/`، Apache-2.0، الرخصة معه).

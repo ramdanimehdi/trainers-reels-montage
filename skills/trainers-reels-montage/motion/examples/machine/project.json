@@ -1,0 +1,9 @@
+{
+ "name": "machine — مثال «اشرح لي كيف يعمل…»: الآلة تُرسم بالحبر ثم تعمل (مجفف شعر + ميكروويف)",
+ "fps": 60, "width": 1080, "height": 1920, "bpm": 150, "beatsPerBar": 4, "beatOffset": 0,
+ "post": { "grain": 0.02, "vignette": 0.12 },
+ "scenes": [
+  { "id": "dryer", "file": "scenes/dryer.js", "start": 0,   "end": 7.2, "duration": 7.2 },
+  { "id": "micro", "file": "scenes/micro.js", "start": 7.2, "end": 14.6, "duration": 7.4, "transition": { "type": "push", "dir": "up", "dur": 0.5, "ease": "expoInOut" } }
+ ]
+}

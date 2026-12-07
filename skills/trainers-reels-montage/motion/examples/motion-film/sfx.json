@@ -1,0 +1,14 @@
+[
+ { "type": "boom", "at": 0.02, "gain": 0.5 },
+ { "type": "bank:pop", "at": "word:l1:1", "gain": 0.5 },
+ { "type": "bank:hit", "at": "word:l1:-1", "gain": 0.6 },
+ { "type": "swoosh-pass", "at": "scene:s2", "gain": 0.6 },
+ { "type": "scratch", "at": "word:l2:3+0.05", "gain": 0.45 },
+ { "type": "bank:impact", "at": "word:l2:-1", "gain": 0.6 },
+ { "type": "whoosh", "at": "scene:s3", "gain": 0.6 },
+ { "type": "bank:pop", "at": "word:l3:0", "gain": 0.6 },
+ { "type": "bank:pop", "at": "word:l3:2", "gain": 0.6 },
+ { "type": "bank:pop", "at": "word:l3:4", "gain": 0.6 },
+ { "type": "riser", "at": "scene:s4", "gain": 0.45, "dur": 0.9 },
+ { "type": "bank:ding", "at": "word:l4:-1", "gain": 0.5 }
+]

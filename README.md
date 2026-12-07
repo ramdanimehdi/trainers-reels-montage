@@ -4,6 +4,40 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.12: «كل شي بجملة» وستايلان من إعلانات حقيقية وصور لكل ستايل
+
+قل الجملة لوكيلك (Claude أو ChatGPT أو Codex أو Gemini…) فيقرأ الدليل وينفّذ. كل شيء مجاني ويعمل على جهازك.
+
+| قل هذه الجملة | ما يحدث | الدليل |
+|---|---|---|
+| «استعمل ستايل المؤسس» | إعلان قصة للكاميرا وأنت تمسك منتجك: هوك في صناديق، كابشن أبيض بلا صندوق، قفزات زوم، شاشة «اضغط الرابط» | [founder-style](skills/trainers-reels-montage/references/founder-style.md) |
+| «استعمل ستايل الحكاية» | قصة غامضة بصوتك بلا وجه: عنوان ثابت، مشاهد سينمائية دافئة، ترجمة صفراء، ملصق نهاية | [story-style](skills/trainers-reels-montage/references/story-style.md) |
+| «اعمل فيلم موشن من هذا النص» | فيلم موشن ثلاثي الأبعاد 60 إطاراً/ث بصوتك | [motion-film](skills/trainers-reels-montage/references/motion-film.md) |
+| «اعمل لقطة واحدة متصلة» | شاشة واحدة والكاميرا تتحرك بلا قطع وتعود لأولها | [one-take](skills/trainers-reels-montage/references/one-take.md) |
+| «اشرح كيف تعمل هذه الآلة» | آلة تُفكّك قطعة قطعة وتُشرح | [machine-explainer](skills/trainers-reels-montage/references/machine-explainer.md) |
+| «اعمل مونتاج من هذه المقاطع» | يختار أفضل المقاطع ويقطع على نبضات الموسيقى | [beat-montage](skills/trainers-reels-montage/references/beat-montage.md) |
+| «اعمل الحلقة كاملة بالعرض لليوتيوب» | حلقة بودكاست 16:9 كاملة، الكاميرا تتبع المتكلم | [podcast-wide](skills/trainers-reels-montage/references/podcast-wide.md) |
+| «اعمل صورة مصغرة ليوتيوب» | ثلاث أفكار 1280×720 ومعاينة صغيرة، وفحص الغلاف في شبكة الحساب | [thumbnails](skills/trainers-reels-montage/references/thumbnails.md) |
+| «أريد أن أعدّله بيدي» | مشروع OpenFilm مجاني مفتوح المصدر (بديل كاب كت) | [openfilm-export](skills/trainers-reels-montage/references/openfilm-export.md) |
+
+## معرض الستايلات
+
+كل الصور أمثلة وهمية: نصوص مكتوبة للتجربة، وظل بدل وجه حقيقي.
+
+| | |
+|---|---|
+| **المؤسس يحكي** ![](docs/gallery/founder-style.jpg) | **الحكاية السينمائية** ![](docs/gallery/story-style.jpg) |
+| **فيلم موشن** ![](docs/gallery/motion-film.jpg) | **لقطة واحدة** ![](docs/gallery/one-take.jpg) |
+| **شرح آلة** ![](docs/gallery/machine.jpg) | **شرح آلة (2)** ![](docs/gallery/machine-2.jpg) |
+| **مونتاج على الإيقاع** ![](docs/gallery/beat-montage.jpg) | **بودكاست بالعرض** ![](docs/gallery/podcast-wide.jpg) |
+| **صور مصغرة ليوتيوب** ![](docs/gallery/youtube-thumbnails.jpg) | **الغلاف في شبكة الحساب** ![](docs/gallery/cover-grid.jpg) |
+| **التعديل في OpenFilm** ![](docs/gallery/openfilm-export.jpg) | **لوحة التحقيق** ![](docs/gallery/board-style.jpg) |
+| **وجه + شاشات موشن** ![](docs/gallery/ad2-style.jpg) | **جولة المنصة** ![](docs/gallery/tour-style.jpg) |
+| **القائمتان المتقابلتان** ![](docs/gallery/compare-style.jpg) | **العجلة** ![](docs/gallery/wheel-style.jpg) |
+| **المقطع الجانبي** ![](docs/gallery/cutaway-style.jpg) | **الخريطة** ![](docs/gallery/map-style.jpg) |
+| **ريل موشن من الصوت** ![](docs/gallery/motion-example.jpg) | **خلفيات المكتب** ![](docs/gallery/office-backgrounds.jpg) |
+| **مكتبة الحركات** ![](docs/gallery/motion-library.jpg) | |
+
 ## الجديد في 2.11: ستايل «لوحة التحقيق» و10 انتقالات و28 حركة — [الدليل](skills/trainers-reels-montage/references/board-style.md)
 - **ستايل «لوحة التحقيق»** فوق محرّك «وجه + شاشات موشن»: لوحة فلين بصور بولارويد ودبابيس وخيط أحمر وقصاصات وختم، والكاميرا تقفز بينها. ومحادثة في جوال على ورق برتقالي، وبطاقات بشريط لاصق على خطوط صفراء، وأوراق لاصقة وصور وختم حول وجه المتحدث. كل الخامات مرسومة بالكود.
 - **إعدادات جاهزة:** `ad2_style.py board <work>` يركّب الإعداد فوق المحرك في خطوة واحدة (`templates/ad2-styles/`).
@@ -134,6 +168,7 @@
 - `openai-whisper` (مسار الفيديو)
 - اختياري: `yt-dlp` («انسخ هذا الأسلوب»)، و`rembg onnxruntime pymatting` (قصّ الشعر الناعم)
 - اختياري لمسار الموشن من الصوت: `sherpa-onnx` (إزالة الصدى والتفريغ)، و`playwright` أو `puppeteer-core` مع Chrome
+- اختياري: `scipy` (المونتاج على الإيقاع)، و`edge-tts` مجاني بلا مفتاح فقط إن اختار المدرب صوتاً مولّداً لفيلم الموشن (يحتاج وسم AI)، وتطبيق OpenFilm المجاني لتعديل المشروع بيدك
 
 افحص البيئة أولًا:
 

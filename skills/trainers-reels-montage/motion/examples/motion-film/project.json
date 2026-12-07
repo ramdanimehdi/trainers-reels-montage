@@ -1,0 +1,16 @@
+{
+ "name": "motion-film — مثال فيلم موشن من نص: «نظام البيع»",
+ "fps": 60, "width": 1080, "height": 1920,
+ "bpm": 120, "beatsPerBar": 4, "beatOffset": 0,
+ "post": { "grain": 0.025, "vignette": 0.22 },
+ "motionBlur": { "samples": 6, "shutter": 0.5, "transitions": true },
+ "timing": { "keepOriginal": true, "snap": "none", "leadIn": 0.25, "startPad": 0.0, "tail": 0.9 },
+ "music": { "key": "A", "scale": "minor", "progression": [0, 5, 2, 6], "level": -11, "duck": -6, "top": { "hat": 14, "pluck": 2 } },
+ "sections": [ { "name": "intro", "at": 0 }, { "name": "build", "at": "line:l2" }, { "name": "drop", "at": "scene:s3" }, { "name": "outro", "at": "scene:s4" } ],
+ "scenes": [
+  { "id": "s1", "file": "scenes/s1_audience.js", "lines": ["l1"], "minDur": 2.5 },
+  { "id": "s2", "file": "scenes/s2_system.js",   "lines": ["l2"], "transition": { "type": "wipe", "dir": "rtl", "dur": 0.45 } },
+  { "id": "s3", "file": "scenes/s3_parts.js",    "lines": ["l3"], "transition": { "type": "zoom", "dur": 0.5 } },
+  { "id": "s4", "file": "scenes/s4_convert.js",  "lines": ["l4"], "minDur": 3.2, "transition": { "type": "push", "dir": "up", "dur": 0.5, "ease": "expoInOut" } }
+ ]
+}
