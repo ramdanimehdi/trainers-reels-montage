@@ -14,7 +14,7 @@ var STYLE = {
     { type: 'face', zoom: 1.0, items: [{ type: 'stickers', icons: ['chart', 'page', 'check', 'bulb'], at: 2.2, flyAt: 4.6 }] },
     /* 2. لوحة التحقيق: صورة + قصاصة الاسم + ختم، ثم صورة ثانية بكلمات على ورق ممزق، والخيط الأحمر يربطهما */
     { type: 'board', from: 5.0, items: [
-      { kind: 'photo', icon: 'user', label: '@example', at: 5.3 },             // src: 'img/person1.jpg' لصورة حقيقية
+      { kind: 'photo', icon: 'user', label: '@example', at: 5.3 },             // لصورة حقيقية: src بمسار صورة داخل img/
       { kind: 'slip', near: true, text: 'المدرب', sub: 'التسويق الرقمي', at: 5.9 },
       { kind: 'stamp', near: true, text: 'تجربة حقيقية', at: 7.0 },
       { kind: 'photo', icon: 'user', label: '@example2', at: 8.2 },
