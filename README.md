@@ -4,6 +4,13 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.13: ستايلان من ريلات تعليمية
+
+| قل هذه الجملة | ما يحدث | الدليل |
+|---|---|---|
+| «استعمل ستايل لوحة التوصيل» | ريل موشن من صوتك يشرح أدوات نظامك أداة أداة: عنوان يُكتب مع الكلام، بطاقة للأداة، لوحة مقابس تمتلئ 0/4 ← 4/4، ورأسك ملصقاً | [plug-style](skills/trainers-reels-montage/references/plug-style.md) |
+| «استعمل ستايل الشاشة المقسومة» | الشرح في الأعلى وأنت في نافذة تحته، وكلمة واحدة بينكما: ورقة بأقسام، قائمة مرقّمة تنكشف، شريط احتفاظ، جوالات، «اكتب كلمة في التعليقات» | [split-style](skills/trainers-reels-montage/references/split-style.md) |
+
 ## الجديد في 2.12: «كل شي بجملة» وستايلان من إعلانات حقيقية وصور لكل ستايل
 
 قل الجملة لوكيلك (Claude أو ChatGPT أو Codex أو Gemini…) فيقرأ الدليل وينفّذ. كل شيء مجاني ويعمل على جهازك.
@@ -26,6 +33,7 @@
 
 | | |
 |---|---|
+| **لوحة التوصيل** ![](docs/gallery/plug-style.jpg) | **الشاشة المقسومة** ![](docs/gallery/split-style.jpg) |
 | **المؤسس يحكي** ![](docs/gallery/founder-style.jpg) | **الحكاية السينمائية** ![](docs/gallery/story-style.jpg) |
 | **فيلم موشن** ![](docs/gallery/motion-film.jpg) | **لقطة واحدة** ![](docs/gallery/one-take.jpg) |
 | **شرح آلة** ![](docs/gallery/machine.jpg) | **شرح آلة (2)** ![](docs/gallery/machine-2.jpg) |
