@@ -6,6 +6,7 @@ const GROUPS = {
   D: ['الانتقالات', 'من المتحدث إلى لقطة الشاشة'],
   E: ['فصل الجسم', 'المتحدث مقصوصاً من خلفيته'],
   F: ['أدوات 6.11', 'ديزني · عمق الميدان · فيزياء · خط الشعرة'],
+  G: ['حركات 2.11', 'نص · انتقالات · كاميرا · بيانات (83–110)'],
 };
 const V = fx => fx.video, B = () => window.BROLL;
 const gray = fx => Y => { Y.save(); Y.filter = 'grayscale(1) brightness(0.72) contrast(0.9)'; fx.video(Y); Y.restore(); };
@@ -132,5 +133,29 @@ const DEMOS = [
   T('F', { id: 'HL.ui', name: 'خط الشعرة: واجهة ترتسم', dur: 3.2, th: 'L', bg: 'light', f: (fx, t) => { const X = fx.X, H = FXK.HL, P = fx.P; H.grid(X, { alpha: 0.5 }, fx);
     H.ui(X, H.flat({ x: 330, y: 520 }), { w: 420, h: 860, k: fx.prog(t, 0.2, 2.2), rows: 4, hiRow: 'cta' }, fx);
     const a = fx.prog(t, 2.0, 2.5); FXK.text(X, 'زر واحد واضح', 540, 1560, { family: 'display', size: 96, color: P.ink, alpha: a }); FXK.text(X, 'صفحة البيع', 540, 420, { family: 'body', weight: 700, size: 56, color: P.acc, alpha: fx.prog(t, 0.2, 0.6) }); } }),
+  /* ── ز) حركات 2.11: كانت في moves.js بلا مثال ولا رقم عندنا (83–110) ── */
+  T('G', { id: 'blurIn', name: 'ضباب يصفى', f: (fx, t) => FX.blurIn(fx, t, { text: 'خبرتك تستحق نظاماً', s: 0.2, y: 900, size: 130, accent: [2], out: 2.6 }) }),
+  T('G', { id: 'scrollReveal', name: 'كشف بالقراءة', dur: 3.2, f: (fx, t) => FX.scrollReveal(fx, t, { text: 'كل كلمة تصحو حين تقولها', s: 0.5, step: 0.38, y: 900, size: 110, accent: [1] }) }),
+  T('G', { id: 'wordDrop', name: 'كلمات تسقط', f: (fx, t) => FX.wordDrop(fx, t, { text: 'ابدأ اليوم', s: 0.2, y: 940, size: 180, accent: [1], out: 2.6 }) }),
+  T('G', { id: 'warpWave', name: 'موجة', f: (fx, t) => FX.warpWave(fx, t, { text: 'تدفق هادئ للعملاء', s: 0.2, out: 2.6, y: 920, size: 130 }) }),
+  T('G', { id: 'wordPath', name: 'مسار الكلمات', dur: 3.6, f: (fx, t) => FX.wordPath(fx, t, { words: ['فكرة', 'عرض', 'صفحة', 'بيع'], s: 0.2, every: 0.8, size: 150 }) }),
+  T('G', { id: 'qalamWrite', name: 'القلم يكتب', dur: 3.4, f: (fx, t) => FX.qalamWrite(fx, t, { text: 'نظام', s: 0.2, y: 980, size: 260, out: 3.1 }) }),
+  T('G', { id: 'kufiGrid', name: 'كوفي مربع', dur: 3.6, f: (fx, t) => FX.kufiGrid(fx, t, { text: 'بيع', s: 0.2, y: 960, out: 3.3 }) }),
+  T('G', { id: 'videoText', name: 'الفيديو داخل الكلمة', dur: 3.4, bg: 'none', f: (fx, t) => { fx.X.fillStyle = fx.P.bg; fx.X.fillRect(0, 0, 1080, 1920); if (t < 2.6) FX.videoText(fx, t, { text: 'أنت', s: 0.2, out: 2.0, video: V(fx) }); else fx.video(fx.X); } }),
+  ...[['softWipe', 'مسحة ناعمة', {}], ['zoomWipe', 'اندفاع ثم مسح', {}], ['dotZoom', 'زوم داخل النقطة', { dot: [540, 1100] }], ['clockWipe', 'عقرب الساعة', {}], ['slices', 'شرائح', {}],
+      ['glassLens', 'عدسة زجاج', {}], ['doorway', 'باب ينفتح', {}], ['lumaMelt', 'ذوبان الضوء', {}], ['bentoCut', 'قص البنتو', {}]]
+    .map(([id, name, o]) => T('G', { id, name, dur: 2.8, bg: 'none', f: (fx, t) => FX[id](fx, t, Object.assign({ s: 0.8, A: V(fx), B: B() }, o)) })),
+  T('G', { id: 'pullOut', name: 'طلعة للخلف', dur: 2.6, bg: 'none', f: (fx, t) => FX.pullOut(fx, t, { s: 0.2, dur: 1.8, from: 1.3, focus: [540, 760], draw: V(fx) }) }),
+  T('G', { id: 'rackFocus', name: 'تحويل الفوكس', dur: 2.6, bg: 'none', f: (fx, t) => FX.rackFocus(fx, t, { s: 0.6, dur: 1.2, to: 'front', back: V(fx), front: Y => { Y.fillStyle = fx.P.acc; Y.beginPath(); Y.roundRect(240, 1300, 600, 170, 85); Y.fill(); FXK.text(Y, 'سجّل الآن', 540, 1410, { family: 'display', size: 80, color: '#fff' }); } }) }),
+  T('G', { id: 'parallax', name: 'بارالاكس', dur: 2.8, bg: 'none', f: (fx, t) => FX.parallax(fx, t, { s: 0.1, dur: 2.6, layers: [{ depth: 0.2, draw: V(fx) }, { depth: 1, draw: Y => FXK.text(Y, 'العمق', 540, 520, { family: 'display', size: 170, color: fx.P.ink }) }] }) }),
+  T('G', { id: 'dollyZoom', name: 'دولي زوم', dur: 2.8, bg: 'none', f: (fx, t) => FX.dollyZoom(fx, t, { s: 0.3, dur: 2.2, back: B(), front: Y => { Y.fillStyle = fx.P.acc; Y.beginPath(); Y.arc(540, 960, 160, 0, 6.2832); Y.fill(); }, dir: 'in' }) }),
+  T('G', { id: 'craneUp', name: 'رافعة', dur: 3.6, bg: 'none', f: (fx, t) => FX.craneUp(fx, t, { s: 0.3, at: 2.4, video: V(fx), cards: [{ label: 'العرض', icon: 'doc' }, { label: 'الصفحة', icon: 'sheet' }, { label: 'المتابعة', icon: 'mail' }, { label: 'الإعلان', icon: 'chat' }, { label: 'الدفع', icon: 'cal' }, { label: 'التسليم', icon: 'check' }, { label: 'الأتمتة', icon: 'spark' }, { label: 'الويبينار', icon: 'cal' }] }) }),
+  T('G', { id: 'ramp', name: 'تبطيء الضربة', dur: 3.0, bg: 'none', f: (fx, t) => FX.snapZoom(fx, FX.ramp(t, { hit: 1.2 }), { s: 1.0, to: 1.3, focus: [540, 820], back: 2.4, draw: V(fx) }) }),
+  T('G', { id: 'explode', name: 'تفكيك الطبقات', dur: 4.0, f: (fx, t) => FX.explode(fx, t, { s: 0.2, out: 3.6, n: 4, labels: [{ i: 0, text: 'العرض', at: 1.2, side: 'r' }, { i: 2, text: 'المتابعة', at: 1.8, side: 'l' }, { i: 3, text: 'الإعلان', at: 2.4, side: 'r' }] }) }),
+  T('G', { id: 'flowLines', name: 'تيار الخطوط', dur: 4.0, f: (fx, t) => FX.flowLines(fx, t, { s: 0.1, out: 3.7, n: 1800, shapes: [{ at: 1.9, text: '30', size: 520, y: 900 }] }) }),
+  T('G', { id: 'liquidDrops', name: 'قطرات تنقسم', dur: 4.0, f: (fx, t) => FX.liquidDrops(fx, t, { s: 0.1, out: 3.7, stages: [{ at: 1.0, texts: ['خبرتك'] }, { at: 2.3, texts: ['دورة', 'استشارة', 'عضوية'] }] }) }),
+  T('G', { id: 'voxelBuild', name: 'مكعبات تنبني', dur: 4.0, f: (fx, t) => FX.voxelBuild(fx, t, { s: 0.1, out: 3.6, shapes: [{ at: 1.6, text: '97' }] }) }),
+  T('G', { id: 'asciiReveal', name: 'حروف ترسم الصورة', dur: 3.6, f: (fx, t) => FX.asciiReveal(fx, t, { s: 0.1, out: 3.4, draw: V(fx), at: 1.4, y: 960, w: 860 }) }),
+
 ];
 DEMOS.forEach((d, i) => d.n = i + 1);
