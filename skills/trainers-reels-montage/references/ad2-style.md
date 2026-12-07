@@ -205,3 +205,10 @@ node $A/ad2_render.js work/r1 all --vfr work/r1/lfr      # (و--clean كذلك)
 - `split:true` على أي مشهد غير الوجه (أو `STYLE.splitAll:true`) يقسم الكادر: الرسم في الأعلى، والمتحدث في نافذة مستديرة أسفل الكادر، والكابشن بينهما (`split.capY`). مشاهد ad2 العادية تُصغَّر داخل المنطقة العليا (`split.scale`).
 - `head:{text, em, rest}` عنوان المشهد المقسوم. وأنواع جديدة ترسم داخل الانقسام: `doc` · `glass` · `meter` · `phones` · `pills` · `comment`. والخلفية `bg:'grid'` رمادي فاتح بشبكة.
 - الإعداد الجاهز: `ad2_style.py split <work>`. الدليل `references/split-style.md`. الإعدادات القديمة لا تتغير (فُحصت فريماً فريماً).
+
+## إضافات 2.14: الاستوديو
+- `look:'floor'` في STYLE (أو `bg:'floor'` لمشهد) أرضية استوديو فاتحة بمنظور. و`STYLE.look` عموماً خلفية افتراضية لكل المشاهد.
+- النافذة في الانقسام لها أشكال: `win:'wide'|'card'|'circle'|'frame'` لكل مشهد (مع `winSize` و`winY` و`winZoom`)، و`STYLE.morph:true` يحوّلها من شكل المشهد السابق، وينكمش من الوجه الكامل.
+- `head:{text, hl, red, small}` عنوان بعلامة (أو `STYLE.headStyle:'box'`)، و`tag` شارة مؤثر صوتي فوقه يُسمع عند بداية المشهد.
+- أنواع جديدة: `wave` · `pack` · `level` · `eq` · `burst` · `ring`. والكابشن العادي في انقسام فاتح يصير داكناً.
+- الإعداد الجاهز: `ad2_style.py studio <work>`. الدليل `references/studio-style.md`. الإعدادات القديمة لا تتغير (founder وsplit والمثال الافتراضي فُحصت فريماً فريماً: فرق 0).

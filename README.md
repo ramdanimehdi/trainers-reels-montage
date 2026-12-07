@@ -4,6 +4,12 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.14: ستايل «الاستوديو»
+
+| قل هذه الجملة | ما يحدث | الدليل |
+|---|---|---|
+| «استعمل ستايل الاستوديو» | ريل فاتح على أرضية استوديو: عنوان بكلمة داخل علامة، وشارة باسم المؤثر الصوتي الذي يُسمع، وبطاقات داكنة (خط زمني، حزمة مؤثرات، إيقاع، كلمة تنفجر)، ونافذتك تتحول بين بطاقة ودائرة وإطار تصوير | [studio-style](skills/trainers-reels-montage/references/studio-style.md) |
+
 ## الجديد في 2.13: ستايلان من ريلات تعليمية
 
 | قل هذه الجملة | ما يحدث | الدليل |
@@ -33,6 +39,7 @@
 
 | | |
 |---|---|
+| **الاستوديو** ![](docs/gallery/studio-style.jpg) | |
 | **لوحة التوصيل** ![](docs/gallery/plug-style.jpg) | **الشاشة المقسومة** ![](docs/gallery/split-style.jpg) |
 | **المؤسس يحكي** ![](docs/gallery/founder-style.jpg) | **الحكاية السينمائية** ![](docs/gallery/story-style.jpg) |
 | **فيلم موشن** ![](docs/gallery/motion-film.jpg) | **لقطة واحدة** ![](docs/gallery/one-take.jpg) |
