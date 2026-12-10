@@ -8,7 +8,7 @@
   var $ = function (id) { return document.getElementById(id) };
   var NAMES = { instagram: 'إنستغرام', facebook: 'فيسبوك', tiktok: 'تيك توك', youtube: 'يوتيوب', linkedin: 'لينكدإن', threads: 'ثريدز', twitter: 'X', bluesky: 'Bluesky', google: 'Google Business', gmb: 'Google Business', pinterest: 'بنترست', community: 'المجتمع' };
   var CAP = { instagram: 2200, facebook: 63206, tiktok: 2200, youtube: 5000, linkedin: 3000, threads: 500, twitter: 280, bluesky: 300 };
-  var VIDEO = null, INFO = null, ACCS = {}, ACCS_FOR = '', BUSY = false;
+  var VIDEO = null, INFO = null, ACCS = {}, ACCS_FOR = '', BUSY = false, AUTO = null;
 
   function ls(k) { try { return localStorage.getItem(k) || '' } catch (e) { return '' } }
   function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
@@ -113,14 +113,14 @@
 
   /* ── الحسابات المختارة ومنصة كل واحد ── */
   function localAccounts() { try { if (typeof ACCOUNTS !== 'undefined' && ACCOUNTS) return ACCOUNTS } catch (e) { } return [] }
+  function accOf(x) {
+    var list = localAccounts(), i = x.getAttribute('data-i'), a = i != null ? list[+i] : null, id = a ? a.id : x.value;
+    if (!a) a = list.filter(function (y) { return y.id === id })[0];
+    var live = ACCS[id] || {};
+    return { id: id, pf: String(live.pf || (a && (a.pf || a.platform || a.type)) || '').toLowerCase(), exp: !!(live.exp || (a && a.exp)) };
+  }
   function selected() {
-    var list = localAccounts();
-    return [].slice.call(document.querySelectorAll('#accs input:checked')).map(function (x) {
-      var i = x.getAttribute('data-i'), a = i != null ? list[+i] : null, id = a ? a.id : x.value;
-      if (!a) a = list.filter(function (y) { return y.id === id })[0];
-      var live = ACCS[id] || {};
-      return { id: id, pf: String(live.pf || (a && (a.pf || a.platform || a.type)) || '').toLowerCase(), exp: !!(live.exp || (a && a.exp)) };
-    }).filter(function (a) { return a.id && a.id !== 'on' });
+    return [].slice.call(document.querySelectorAll('#accs input:checked')).map(accOf).filter(function (a) { return a.id && a.id !== 'on' });
   }
   async function liveAccounts() {
     var t = token(), l = locId(); if (!t || !l) return;
@@ -203,7 +203,8 @@
     return u;
   }
   async function publish() {
-    if (BUSY) return;
+    if (BUSY) return false;
+    var ok = false;
     var t = token(), l = locId(), btn = $('go') || $('up');
     if (!l) return say('✗ اكتب معرّف الموقع (Location ID) أولاً');
     if (!t) return say('✗ ألصق مفتاح الوصول أولاً');
@@ -226,12 +227,12 @@
       plans.filter(function (p) { return p.errors.length }).forEach(function (p) { say('✗ ' + (NAMES[p.pf] || p.pf) + ': ' + p.errors.join(' · ') + ' — تُركت.') });
       plans = plans.filter(function (p) { return !p.errors.length });
       if (!plans.length) throw new Error('لا توجد منصة مستوفية للشروط. لم يُرفع شيء.');
-      var mode = val('st') || 'draft', status = 'draft', when = null;
+      var mode = (AUTO && AUTO.mode) || val('st') || 'draft', status = 'draft', when = null;
       var iso = function (d) { d = new Date(d); d.setSeconds(0, 0); return d.toISOString() };
       if (mode === 'now' || mode === 'published') status = 'published';
       else if (mode === 'queue') { status = 'scheduled'; when = iso(Date.now() + 90000) }
       else if (mode === 'scheduled') {
-        var w = val('when'); if (!w || isNaN(new Date(w))) throw new Error('حدّد وقت الجدولة قبل الرفع');
+        var w = (AUTO && AUTO.at) || val('when'); if (!w || isNaN(new Date(w))) throw new Error('حدّد وقت الجدولة قبل الرفع');
         if (new Date(w) - Date.now() < 180000) throw new Error('الموعد يجب أن يكون بعد ثلاث دقائق على الأقل');
         status = 'scheduled'; when = iso(w);
       }
@@ -257,8 +258,10 @@
       if (status === 'draft') say('✓ حُفظت المسودات في Social Planner.');
       else if (mode === 'scheduled') say('✓ جُدول. يظهر في تقويم Social Planner.');
       else await verify(t, l, made, t0);
+      ok = true;
     } catch (e) { say('✗ ' + ((e && e.message) || e)) }
     BUSY = false; if (btn) { btn.disabled = false; btn.textContent = label }
+    return ok;
   }
   async function verify(t, l, made, t0) {
     var want = {}; made.forEach(function (m) { m.ids.forEach(function (id) { want[id] = m }) });
@@ -281,6 +284,48 @@
     say(left > 0 ? '⚠ لم يتأكد النشر بعد على ' + left + ' حساب: تابعه في Social Planner.' : bad ? '⚠ انتهى مع ' + bad + ' فشل: السبب أعلاه.' : '✓✓ اكتمل النشر على كل الحسابات المختارة.');
   }
 
+  /* ── أمر النشر من الرابط ──
+     المحرر.html#ghl=scheduled&at=2026-12-11T17:00&pf=instagram,facebook&go=1
+     ghl: draft | now | queue | scheduled · at: الموعد بتوقيت الجهاز (للمجدول) ·
+     pf: المنصات المطلوبة فقط · go=1: ينفّذ وحده، وبدونه يملأ الخانات وينتظر الزر.
+     يُمسح الأمر من الرابط فوراً، فإعادة تحميل الصفحة لا تنشر مرة ثانية.
+     النتيجة في عنوان التبويب: «✓ نُشر» أو «✗ لم يكتمل». */
+  function hashCmd() {
+    var h = String(location.hash || '').replace(/^#/, ''), q = {};
+    if (!/(^|&)ghl=/.test(h)) return null;
+    h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) try { q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)) } catch (e) { } });
+    return q;
+  }
+  async function autoRun(q) {
+    try { history.replaceState(null, '', location.pathname + location.search) } catch (e) { }
+    var base = document.title, mode = q.ghl, mark = function (s) { document.title = s + ' ' + base };
+    if (['draft', 'now', 'queue', 'scheduled'].indexOf(mode) < 0) { mark('✗'); return say('✗ أمر الرابط: ghl يكون draft أو now أو queue أو scheduled. لم يُرفع شيء.') }
+    if (mode === 'scheduled') {
+      var d = new Date(q.at || '');
+      if (!q.at || isNaN(d)) { mark('✗'); return say('✗ أمر الرابط: الموعد at مطلوب بصيغة 2026-12-11T17:00. لم يُرفع شيء.') }
+      if (d.getHours() >= 23 || d.getHours() < 9) { mark('✗'); return say('✗ أمر الرابط: ' + q.at + ' في ساعات الهدوء (23:00–09:00). لم يُرفع شيء.') }
+    }
+    AUTO = { mode: mode, at: mode === 'scheduled' ? q.at : '' };
+    var st = $('st'); if (st) { st.value = mode; try { st.dispatchEvent(new Event('change', { bubbles: true })) } catch (e) { } }
+    var w = $('when'); if (w && AUTO.at) w.value = AUTO.at.slice(0, 16);
+    try { if (typeof loadAccounts === 'function') await loadAccounts(true) } catch (e) { }
+    try { await liveAccounts() } catch (e) { }
+    var want = String(q.pf || '').toLowerCase().split(',').map(function (x) { return x.trim() }).filter(Boolean);
+    if (want.length) [].forEach.call(document.querySelectorAll('#accs input[type=checkbox]'), function (x) {
+      var a = accOf(x); x.checked = !x.disabled && !a.exp && want.indexOf(a.pf) >= 0;
+    });
+    LAST = ''; paint();
+    var names = selected().map(function (a) { return NAMES[a.pf] || a.pf });
+    say('▶ أمر الرابط: ' + ({ draft: 'مسودة', now: 'نشر مباشر', queue: 'نشر خلال دقيقة', scheduled: 'مجدول ' + AUTO.at }[mode]) + ' · ' + (names.join('، ') || 'لا حساب مطابق'));
+    want.forEach(function (pf) { if (!selected().some(function (a) { return a.pf === pf })) say('⚠ ' + (NAMES[pf] || pf) + ': لا حساب متصل منها، فلن يُنشر عليها.') });
+    if (q.go !== '1') { mark('…'); return say('… الخانات جاهزة: راجع واضغط زر الرفع.') }
+    var key = 'ghlr_cmd_' + [mode, AUTO.at, want.join(','), q.r || ''].join('|');
+    if (ls(key)) { mark('⚠'); return say('⚠ نُفّذ هذا الأمر نفسه من قبل في هذا المتصفح، فلم يُرفع شيء مرة ثانية.') }
+    lsSet(key, String(Date.now())); mark('…');
+    var ok = await publish();
+    mark(ok ? '✓ نُشر' : '✗ لم يكتمل');
+  }
+
   /* ── التركيب ── */
   function start() {
     var up = $('up'), go = $('go'), legacy = !!(go && up && !up.getAttribute('onclick'));
@@ -300,6 +345,7 @@
     if (videoSrc()) getVideo().then(function () { LAST = ''; paint() }).catch(function (e) { say('✗ ' + e.message) });
     document.addEventListener('change', function () { setTimeout(paint, 50) });
     setInterval(tick, 1500); tick();
+    var q = hashCmd(); if (q) setTimeout(function () { autoRun(q) }, 800);
   }
   if (document.readyState === 'complete') setTimeout(start, 0); else window.addEventListener('load', start);
 })();
