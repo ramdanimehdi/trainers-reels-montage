@@ -31,9 +31,16 @@ def coin():
 def ding():
     n=int(1.1*SR); t=np.arange(n)/SR
     return (np.sin(2*np.pi*1318.5*t)+0.5*np.sin(2*np.pi*1975.5*t)+0.25*np.sin(2*np.pi*2637*t))*env(n,0.003,0.35)*db(-22)
-LIB={'pop':pop,'tap':tap,'tick':tick,'thud':thud,'whoosh':whoosh,'coin':coin,'ding':ding}
+def scribble():
+    # قلم سبورة على سطح لامع: ضجيج مرشَّح بنبضات خشنة صغيرة، خافت تحت الصوت
+    n=int(0.38*SR); t=np.arange(n)/SR; x=rng.standard_normal(n)
+    y=bp(x,2000,7000)*0.7+bp(x,500,1500)*0.5
+    grain=1+0.6*np.sign(np.sin(2*np.pi*(38+9*np.sin(2*np.pi*3*t))*t))
+    return y*grain*np.sin(np.pi*np.linspace(0,1,n))**0.6*db(-33)
+LIB={'pop':pop,'tap':tap,'tick':tick,'thud':thud,'whoosh':whoosh,'coin':coin,'ding':ding,'scribble':scribble}
 ev=json.load(open(os.path.join(W,'sfx.json')))
 for e in ev:
+    if e['ty'] not in LIB: print('⚠ مؤثر غير معروف:',e['ty']); continue
     s=LIB[e['ty']](); i=int(e['t']*SR); j=min(N,i+len(s))
     if i<N: out[i:j]+=s[:j-i]
 out=np.clip(out[:int(TOT*SR)],-1,1); st=np.stack([out,out],1)

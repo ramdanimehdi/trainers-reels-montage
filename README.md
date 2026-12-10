@@ -4,6 +4,16 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.16: ثلاثة ستايلات موشن من الصوت
+
+| قل هذه الجملة | ما يحدث | الدليل |
+|---|---|---|
+| «استعمل ستايل السبورة البيضاء» | تشرح خطواتك على سبورة: قلم يكتب كل فكرة في منطقة (قائمة، سلسلة صناديق، قبل/بعد مع شطب، رقم كبير، ملاحظة تُدار وتُمسح)، والكاميرا تنتقل بينها ثم تبتعد على السبورة كلها | [whiteboard-style](skills/trainers-reels-montage/references/whiteboard-style.md) |
+| «استعمل ستايل المخطط المجسّم» | نظامك محطاتٍ مجسّمة على لوح عائم: الطريق يُرسم محطة محطة، والزوار يمشون ويتناقصون، وبطاقة عدّ بالأيقونات، ثم المخطط كاملاً | [iso-style](skills/trainers-reels-montage/references/iso-style.md) |
+| «استعمل ستايل العرض التقني» | عرض أداة أو أتمتة على مسرح داكن: إشعارات تتكدس (المشكلة)، نافذة بعلامات صح، مسار يمر فيه ضوء، رقم كبير، زر يُضغط، ودعوة في الآخر | [keynote-style](skills/trainers-reels-montage/references/keynote-style.md) |
+
+الثلاثة مرسومة كلها بالكود ومؤثراتها مولّدة بالحساب: بلا موسيقى ولا صور ولا أصول تحتاج ترخيصاً. مكتوبة من الصفر لهذه الحزمة.
+
 ## الجديد في 2.14.2: أربعة فحوص للهوك والسكريبت
 
 | قل هذه الجملة | ما يحدث | الدليل |
@@ -46,7 +56,8 @@
 
 | | |
 |---|---|
-| **الاستوديو** ![](docs/gallery/studio-style.jpg) | |
+| **السبورة البيضاء** ![](docs/gallery/whiteboard-style.jpg) | **المخطط المجسّم** ![](docs/gallery/iso-style.jpg) |
+| **العرض التقني الداكن** ![](docs/gallery/keynote-style.jpg) | **الاستوديو** ![](docs/gallery/studio-style.jpg) |
 | **لوحة التوصيل** ![](docs/gallery/plug-style.jpg) | **الشاشة المقسومة** ![](docs/gallery/split-style.jpg) |
 | **المؤسس يحكي** ![](docs/gallery/founder-style.jpg) | **الحكاية السينمائية** ![](docs/gallery/story-style.jpg) |
 | **فيلم موشن** ![](docs/gallery/motion-film.jpg) | **لقطة واحدة** ![](docs/gallery/one-take.jpg) |
