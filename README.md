@@ -4,6 +4,14 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.17: ستايل «الرجل الخطّي»
+
+| قل هذه الجملة | ما يحدث | الدليل |
+|---|---|---|
+| «استعمل ستايل الرجل الخطّي» | حكايتك برسوم خطية: شخصية على خط أرض تمشي وتفكر وتفرح، وأدوات بسيطة تظهر مع الكلام (حزام روتين، صناديق تتكدس، عدّاد ضغط، لوحة مهام، ميزان، ضوء على الحل…)، وثلاثة عوالم تتبدل بدائرة تتسع من رأس الشخصية: ورق مربعات، ثم مخطط أزرق، ثم ليل بخطوط ذهبية | [stick-style](skills/trainers-reels-montage/references/stick-style.md) |
+
+مرسوم كله بالكود ومؤثراته مولّدة بالحساب: بلا موسيقى ولا صور ولا أصول تحتاج ترخيصاً. مكتوب من الصفر لهذه الحزمة.
+
 ## الجديد في 2.16: ثلاثة ستايلات موشن من الصوت
 
 | قل هذه الجملة | ما يحدث | الدليل |
@@ -56,20 +64,20 @@
 
 | | |
 |---|---|
-| **السبورة البيضاء** ![](docs/gallery/whiteboard-style.jpg) | **المخطط المجسّم** ![](docs/gallery/iso-style.jpg) |
-| **العرض التقني الداكن** ![](docs/gallery/keynote-style.jpg) | **الاستوديو** ![](docs/gallery/studio-style.jpg) |
-| **لوحة التوصيل** ![](docs/gallery/plug-style.jpg) | **الشاشة المقسومة** ![](docs/gallery/split-style.jpg) |
-| **المؤسس يحكي** ![](docs/gallery/founder-style.jpg) | **الحكاية السينمائية** ![](docs/gallery/story-style.jpg) |
-| **فيلم موشن** ![](docs/gallery/motion-film.jpg) | **لقطة واحدة** ![](docs/gallery/one-take.jpg) |
-| **شرح آلة** ![](docs/gallery/machine.jpg) | **شرح آلة (2)** ![](docs/gallery/machine-2.jpg) |
-| **مونتاج على الإيقاع** ![](docs/gallery/beat-montage.jpg) | **بودكاست بالعرض** ![](docs/gallery/podcast-wide.jpg) |
-| **صور مصغرة ليوتيوب** ![](docs/gallery/youtube-thumbnails.jpg) | **الغلاف في شبكة الحساب** ![](docs/gallery/cover-grid.jpg) |
-| **التعديل في OpenFilm** ![](docs/gallery/openfilm-export.jpg) | **لوحة التحقيق** ![](docs/gallery/board-style.jpg) |
-| **وجه + شاشات موشن** ![](docs/gallery/ad2-style.jpg) | **جولة المنصة** ![](docs/gallery/tour-style.jpg) |
-| **القائمتان المتقابلتان** ![](docs/gallery/compare-style.jpg) | **العجلة** ![](docs/gallery/wheel-style.jpg) |
-| **المقطع الجانبي** ![](docs/gallery/cutaway-style.jpg) | **الخريطة** ![](docs/gallery/map-style.jpg) |
-| **ريل موشن من الصوت** ![](docs/gallery/motion-example.jpg) | **خلفيات المكتب** ![](docs/gallery/office-backgrounds.jpg) |
-| **مكتبة الحركات** ![](docs/gallery/motion-library.jpg) | |
+| **الرجل الخطّي** ![](docs/gallery/stick-style.jpg) | **السبورة البيضاء** ![](docs/gallery/whiteboard-style.jpg) |
+| **المخطط المجسّم** ![](docs/gallery/iso-style.jpg) | **العرض التقني الداكن** ![](docs/gallery/keynote-style.jpg) |
+| **الاستوديو** ![](docs/gallery/studio-style.jpg) | **لوحة التوصيل** ![](docs/gallery/plug-style.jpg) |
+| **الشاشة المقسومة** ![](docs/gallery/split-style.jpg) | **المؤسس يحكي** ![](docs/gallery/founder-style.jpg) |
+| **الحكاية السينمائية** ![](docs/gallery/story-style.jpg) | **فيلم موشن** ![](docs/gallery/motion-film.jpg) |
+| **لقطة واحدة** ![](docs/gallery/one-take.jpg) | **شرح آلة** ![](docs/gallery/machine.jpg) |
+| **شرح آلة (2)** ![](docs/gallery/machine-2.jpg) | **مونتاج على الإيقاع** ![](docs/gallery/beat-montage.jpg) |
+| **بودكاست بالعرض** ![](docs/gallery/podcast-wide.jpg) | **صور مصغرة ليوتيوب** ![](docs/gallery/youtube-thumbnails.jpg) |
+| **الغلاف في شبكة الحساب** ![](docs/gallery/cover-grid.jpg) | **التعديل في OpenFilm** ![](docs/gallery/openfilm-export.jpg) |
+| **لوحة التحقيق** ![](docs/gallery/board-style.jpg) | **وجه + شاشات موشن** ![](docs/gallery/ad2-style.jpg) |
+| **جولة المنصة** ![](docs/gallery/tour-style.jpg) | **القائمتان المتقابلتان** ![](docs/gallery/compare-style.jpg) |
+| **العجلة** ![](docs/gallery/wheel-style.jpg) | **المقطع الجانبي** ![](docs/gallery/cutaway-style.jpg) |
+| **الخريطة** ![](docs/gallery/map-style.jpg) | **ريل موشن من الصوت** ![](docs/gallery/motion-example.jpg) |
+| **خلفيات المكتب** ![](docs/gallery/office-backgrounds.jpg) | **مكتبة الحركات** ![](docs/gallery/motion-library.jpg) |
 
 ## الجديد في 2.11: ستايل «لوحة التحقيق» و10 انتقالات و28 حركة — [الدليل](skills/trainers-reels-montage/references/board-style.md)
 - **ستايل «لوحة التحقيق»** فوق محرّك «وجه + شاشات موشن»: لوحة فلين بصور بولارويد ودبابيس وخيط أحمر وقصاصات وختم، والكاميرا تقفز بينها. ومحادثة في جوال على ورق برتقالي، وبطاقات بشريط لاصق على خطوط صفراء، وأوراق لاصقة وصور وختم حول وجه المتحدث. كل الخامات مرسومة بالكود.
