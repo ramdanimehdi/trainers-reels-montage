@@ -7,6 +7,7 @@ python3 a05_build.py <work>
 الخطوط: woff2 بأسماء fontsource «<font>-<arabic|latin>-<400|700|800|900>-normal.woff2» من <work>/fonts أو مجلد fonts/ في الحزمة (Cairo).
 ⚠ لا تكتب وسم إغلاق السكربت داخل أي تعليق أو نص في body.js.
 إذا استعمل body.js الفيزياء (fx.physics) يُنسخ motion/vendor/rapier/ إلى مجلد العمل.
+إذا استعمل SURFTEXT (الكلام على سطح المكان) يُضمَّن templates/surface-text.js و<work>/surf.js (من scripts/47_surface.py).
 """
 import sys, os, json, shutil
 
@@ -30,6 +31,11 @@ head = ('<!doctype html><html><head><meta charset="utf-8"><style>' + ff + 'html,
 pre = 'window.FXFONT=%s;window.THEME=%s;\n' % (json.dumps(FONT), json.dumps(dict(th, palette=pal), ensure_ascii=False))
 body = open(os.path.join(W, 'body.js'), encoding='utf-8').read().replace('/*@@WORDAT@@*/', open(os.path.join(ROOT, 'templates', 'wordat.js'), encoding='utf-8').read())
 lib = open(os.path.join(ROOT, 'motion', 'fxbridge.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ROOT, 'motion', 'moves.js'), encoding='utf-8').read()
+if 'SURFTEXT' in body:
+    lib += '\n' + open(os.path.join(ROOT, 'templates', 'surface-text.js'), encoding='utf-8').read()
+    sj = os.path.join(W, 'surf.js')
+    if os.path.exists(sj): lib += '\n' + open(sj, encoding='utf-8').read()
+    else: print('⚠️ body.js يستعمل SURFTEXT ولا يوجد surf.js — شغّل scripts/47_surface.py <work> set <اسم>')
 assert '</script' not in (lib + body).lower(), 'وسم إغلاق سكربت داخل الكود — احذفه'
 open(os.path.join(W, 'compose.html'), 'w', encoding='utf-8').write(head + '<script>\n' + pre + lib + '\n' + body + '\n</script></body></html>\n')
 if 'physics' in body:

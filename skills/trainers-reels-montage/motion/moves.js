@@ -3004,5 +3004,63 @@
     return W;
   };
 
+  /* ══ ح) الإعلان السريع (2.18 — من بلاجن ماجد 6.13: ريل بنتا كاش باك ونقلة خلايا العسل) ══ */
+
+  /* 111 (عندنا) لصقة الهوك — من ماجد 6.13 حركته 110، MIT ©2026 Majed Alzaabi — أول فريم مكبّر يرجع بسرعة، زحف بطيء، وبنش على الوجه مع كلمة يتبعها سكوت («خلني… أقولك شلون»).
+     o: {s=0, from=1.30, rest=1.08, settle=.45, creep=.05, creepTo=2.6 (ثواني من s), punch (وقت الكلمة), punchTo=1.30, punchD=.18,
+         focus=[600,880] (وسط اللقطة), punchFocus=[focus+30, focus-140] (وجهه), draw} — بريل الكلام بطبقة 'video' و draw: Y => MV.video(Y) */
+  FX.hookCrash = (ctx, t, o) => {
+    const { X, E } = ctx, s = pick(o, 's', 0), from = pick(o, 'from', 1.30), rest = pick(o, 'rest', 1.08), st = pick(o, 'settle', 0.45), f0 = o.focus || [600, 880];
+    let z = from - (from - rest) * E.cubicOut(pr(t, s, s + st)) + pick(o, 'creep', 0.05) * pr(t, s + st, s + pick(o, 'creepTo', 2.6)), f = f0;
+    if (o.punch != null) {
+      const q = E.cubicOut(pr(t, o.punch, o.punch + pick(o, 'punchD', 0.18)));
+      if (q > 0) { z *= 1 + (pick(o, 'punchTo', 1.30) - 1) * q; const pf = o.punchFocus || [f0[0] + 30, f0[1] - 140]; f = [lerp(f0[0], pf[0], q), lerp(f0[1], pf[1], q)]; }
+      if (ctx.cue) ctx.cue('air', o.punch - 0.02, { id: 'hc@' + o.punch, d: 0.25, g: 0.03 });
+    }
+    X.save(); zoomAt(X, f, z); o.draw(X); X.restore();
+  };
+
+  /* 112 مسحة شكل البراند — من ماجد 6.13، MIT ©2026 Majed Alzaabi — خلايا بشكل هوية العميل (سداسي للعسل، دائرة، معيّن، كبسولة، مربع، أو شكلك) تتعبى بلونه خلية خلية،
+     وداخلها تنفتح اللقطة الجاية. (نقلة خلايا العسل من ريل خصم ثري بيز — 13 ديسمبر)
+     o: {s (لحظة القطع), A, B (ترسم الإطار كامل — بريل الكلام: قبل القطع MV.video وبعده MV.frameAt(Y, s - 1/30) للي قبله، والعكس للجاية),
+         shape='hex'|'circle'|'diamond'|'pill'|'square'|(Y,cx,cy,r)=>{} , r=70, mode='up'|'down'|'rtl'|'ltr'|'radial',
+         fill=[فاتح, وسط, غامق] (افتراضي لون التمييز), edge (لون حدّ الخلايا), d0=.3, d1=.3} → true وقت المسحة */
+  let SWC = null;
+  const swShape = (Y, shape, cx, cy, r) => {
+    if (typeof shape === 'function') return shape(Y, cx, cy, r);
+    if (shape === 'circle') { Y.moveTo(cx + r, cy); Y.arc(cx, cy, r, 0, Math.PI * 2); return; }
+    if (shape === 'square') { Y.rect(cx - r, cy - r, 2 * r, 2 * r); return; }
+    if (shape === 'pill') { Y.moveTo(cx - r * 1.3 + r * 0.55, cy - r * 0.55); Y.roundRect(cx - r * 1.3, cy - r * 0.55, r * 2.6, r * 1.1, r * 0.55); return; }
+    if (shape === 'diamond') { Y.moveTo(cx, cy - r); Y.lineTo(cx + r, cy); Y.lineTo(cx, cy + r); Y.lineTo(cx - r, cy); Y.closePath(); return; }
+    const a0 = -Math.PI / 2; Y.moveTo(cx + r * Math.cos(a0), cy + r * Math.sin(a0));
+    for (let i = 1; i < 6; i++) { const a = a0 + i * Math.PI / 3; Y.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } Y.closePath();
+  };
+  FX.shapeWipe = (ctx, t, o) => {
+    const d0 = pick(o, 'd0', 0.3), d1 = pick(o, 'd1', 0.3), tc = o.s; if (t < tc - d0 || t > tc + d1) return false;
+    const { X, E, P } = ctx, k = pr(t, tc - d0, tc + d1), r = pick(o, 'r', 70), shape = o.shape || 'hex', mode = o.mode || 'up';
+    const hex = shape === 'hex', pill = shape === 'pill', dx = hex ? Math.sqrt(3) * r : (pill ? r * 2.75 : r * 1.95), dy = hex ? 1.5 * r : (pill ? r * 1.2 : r * 1.95);
+    const cells = [];
+    for (let row = -1; row * dy < 1920 + r; row++) for (let col = -1; col * dx < 1080 + dx; col++) {
+      const cx = col * dx + (row % 2 && (hex || pill) ? dx / 2 : 0), cy = row * dy; let d;
+      if (mode === 'down') d = cy / 1920; else if (mode === 'rtl') d = 1 - cx / 1080 * 0.85 - cy / 1920 * 0.15; else if (mode === 'ltr') d = cx / 1080 * 0.85 + cy / 1920 * 0.15;
+      else if (mode === 'radial') d = Math.hypot(cx - 540, cy - 900) / 1150; else d = 1 - cy / 1920;
+      cells.push([cx, cy, cl((k - d * 0.55) / 0.45, 0, 1)]);
+    }
+    const acc = (P && P.acc) || '#F2A900', fill = o.fill || [acc, acc, acc];
+    o.A(X);
+    const gr = X.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, fill[0]); gr.addColorStop(0.45, fill[1] || fill[0]); gr.addColorStop(1, fill[2] || fill[1] || fill[0]);
+    X.save(); X.beginPath(); for (const [cx, cy, p] of cells) { const q = E.cubicOut(Math.min(1, p * 2)); if (q > 0.01) swShape(X, shape, cx, cy, r * 1.04 * q); }
+    X.fillStyle = gr; X.fill(); X.restore();
+    if (!SWC) { SWC = document.createElement('canvas'); SWC.width = 1080; SWC.height = 1920; }
+    const Gc = SWC.getContext('2d'); Gc.setTransform(1, 0, 0, 1, 0, 0); Gc.globalCompositeOperation = 'source-over'; Gc.clearRect(0, 0, 1080, 1920);
+    Gc.beginPath(); let any = false; for (const [cx, cy, p] of cells) { const q = E.cubicOut(Math.max(0, p * 2 - 1)); if (q > 0.01) { swShape(Gc, shape, cx, cy, r * 1.06 * q); any = true; } }
+    if (any) { Gc.fillStyle = '#000'; Gc.fill(); Gc.globalCompositeOperation = 'source-in'; o.B(Gc); Gc.globalCompositeOperation = 'source-over'; X.drawImage(SWC, 0, 0); }
+    X.save(); X.lineWidth = 3; X.strokeStyle = o.edge || fill[0]; X.globalAlpha = 0.9 * (1 - pr(k, 0.8, 1)); X.beginPath();
+    for (const [cx, cy, p] of cells) if (p > 0.05 && p < 0.98) swShape(X, shape, cx, cy, r * 1.04 * E.cubicOut(Math.min(1, p * 2)));
+    X.stroke(); X.restore();
+    if (ctx.cue) ctx.cue('swish', tc - 0.22, { id: 'sw@' + tc, g: 0.05 });
+    return true;
+  };
+
   G.FX = FX;
 })();

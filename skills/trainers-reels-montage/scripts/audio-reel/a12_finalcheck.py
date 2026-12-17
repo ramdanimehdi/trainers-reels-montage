@@ -78,6 +78,17 @@ def main(a):
         add("fail" if ov else "ok", "caps", f"{len(cards)} بطاقة" + (f" — تداخل عند {', '.join(str(i+1) for i in ov[:6])}" if ov else " بلا تداخل"))
         if sh: add("warn", "caps_short", "بطاقات أقصر من 0.7 ث: " + "، ".join(str(i+1) for i in sh[:8]))
         if cards and cards[-1]["e"] > dur + 0.05: add("fail", "caps_end", f"آخر بطاقة تنتهي {cards[-1]['e']:.2f} بعد نهاية الفيديو {dur:.2f}")
+    # الوجه (2.18): نتيجة a22_face_check.js — لا حرف على الوجه
+    if W and os.path.isdir(os.path.join(W, "vfr")) and os.listdir(os.path.join(W, "vfr")):
+        fc = os.path.join(W, "facecheck.json")
+        if not os.path.exists(fc): add("warn", "face", "الوجه لم يُفحص — شغّل a22_face_check.js <work> (‎--vfr لمجلد الفريمات الذي رسمت منه)")
+        else:
+            j = json.load(open(fc, encoding="utf-8")); h = j.get("hits", [])
+            if os.path.exists(os.path.join(W, "out")) and os.path.getmtime(fc) < max(os.path.getmtime(os.path.join(W, "out")), os.path.getmtime(os.path.join(W, "compose.html")) if os.path.exists(os.path.join(W, "compose.html")) else 0):
+                add("warn", "face", "facecheck.json أقدم من آخر رسم — أعد a22_face_check.js")
+            elif h:
+                w = max(h, key=lambda x: x["cov"]); add("fail", "face", f"الرسم يغطي {w['cov']*100:.0f}٪ من الوجه عند {w['t']:.2f} ث ({len(h)} لحظة)")
+            else: add("ok", "face", f"الوجه: لا شيء مرسوم عليه ({j.get('checked', 0)} لحظة)")
     # فحص المشاهدة (استرشادي: ⚠️ فقط، لا يمنع التسليم) — a16_watch.py
     if not nw:
         try:

@@ -4,6 +4,24 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.18: الإعلان السريع (سبع إضافات من بلاجن ماجد الزعابي، MIT)
+
+| قل هذه الجملة | ما يحدث | الدليل |
+|---|---|---|
+| «شدّ السكتات» أو «سرّع الريل شوي» | كل سكتة طويلة بين كلمتين تُقصّ إلى جزء من الثانية، حتى عند وصلات القص، ويمكن تسريع الصوت كله قليلاً بلا تغيير في نبرته. الكابشن والمؤثرات تنزاح معه، ويمكن التراجع | [audio-reel](skills/trainers-reels-montage/references/audio-reel.md) |
+| «احذف الإعادات» | الجملة التي قلتها مرتين أو ثلاثاً تُحذف وتبقى الأخيرة، في فيديو الكلام وفي التسجيل الصوتي | [audio-reel](skills/trainers-reels-montage/references/audio-reel.md) |
+| «اكتب الكلام على الجدار» أو «على الأرض» | الكلام يُكتب على سطح حقيقي في مكان تصويرك بزاويته: القريب كبير والبعيد مضغوط، ويلحق السطح إن تحركت الكاميرا | [place-text](skills/trainers-reels-montage/references/place-text.md) |
+| (تلقائي قبل التسليم) | فحص «ولا حرف على الوجه»: يوقف التسليم إن غطّى أي رسم أو كابشن وجهك | [place-text](skills/trainers-reels-montage/references/place-text.md) |
+| «استعمل 111» · «استعمل 112» | لصقة الهوك (تكبير يرجع بسرعة ثم بنش على وجهك مع الكلمة) · مسحة شكل البراند (انتقال بخلايا شكل هويتك) | [motion-6.11](skills/trainers-reels-montage/references/motion-6.11.md) |
+| (تلقائي) | المؤثرات الحقيقية من البنك المجاني لا تتكرر في الريل نفسه | [audio-reel](skills/trainers-reels-montage/references/audio-reel.md) |
+| «لا أقول هذه الكلمة، قل …» | تُحفظ في قاموسك على جهازك، ويُقرأ قبل كتابة أي سكريبت أو منشور | [SKILL](skills/trainers-reels-montage/SKILL.md) |
+
+![شدّ السكتات](docs/gallery/tighten.jpg)
+![الكلام على سطح المكان — مثال وهمي](docs/gallery/place-text.jpg)
+![111 لصقة الهوك · 112 مسحة شكل البراند — مثال وهمي](docs/gallery/ad-moves.jpg)
+
+كلها مجانية وتعمل على الجهاز. الفكرة والكود الأصلي من [video-ad-editor](https://github.com/majedphotos/video-ad-editor) لماجد الزعابي (MIT)، مكيّفة لخطّنا.
+
 ## الجديد في 2.17: ستايل «الرجل الخطّي»
 
 | قل هذه الجملة | ما يحدث | الدليل |

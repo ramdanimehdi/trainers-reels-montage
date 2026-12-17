@@ -7,6 +7,7 @@ const GROUPS = {
   E: ['فصل الجسم', 'المتحدث مقصوصاً من خلفيته'],
   F: ['أدوات 6.11', 'ديزني · عمق الميدان · فيزياء · خط الشعرة'],
   G: ['حركات 2.11', 'نص · انتقالات · كاميرا · بيانات (83–110)'],
+  H: ['الإعلان السريع 2.18', 'لصقة الهوك · مسحة شكل البراند (111–112)'],
 };
 const V = fx => fx.video, B = () => window.BROLL;
 const gray = fx => Y => { Y.save(); Y.filter = 'grayscale(1) brightness(0.72) contrast(0.9)'; fx.video(Y); Y.restore(); };
@@ -157,5 +158,8 @@ const DEMOS = [
   T('G', { id: 'voxelBuild', name: 'مكعبات تنبني', dur: 4.0, f: (fx, t) => FX.voxelBuild(fx, t, { s: 0.1, out: 3.6, shapes: [{ at: 1.6, text: '97' }] }) }),
   T('G', { id: 'asciiReveal', name: 'حروف ترسم الصورة', dur: 3.6, f: (fx, t) => FX.asciiReveal(fx, t, { s: 0.1, out: 3.4, draw: V(fx), at: 1.4, y: 960, w: 860 }) }),
 
+  /* ── ح) الإعلان السريع 2.18 (من ماجد 6.13) ── */
+  T('H', { id: 'hookCrash', name: 'لصقة الهوك', dur: 3.0, bg: 'none', f: (fx, t) => FX.hookCrash(fx, t, { s: 0, punch: 1.4, focus: [540, 900], punchFocus: [540, 760], draw: V(fx) }) }),
+  T('H', { id: 'shapeWipe', name: 'مسحة شكل البراند', dur: 2.6, bg: 'none', f: (fx, t) => { if (!FX.shapeWipe(fx, t, { s: 1.3, shape: 'hex', mode: 'up', A: V(fx), B: B() })) (t < 1.3 ? V(fx) : B())(fx.X); } }),
 ];
 DEMOS.forEach((d, i) => d.n = i + 1);
