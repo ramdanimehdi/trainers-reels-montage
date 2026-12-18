@@ -169,16 +169,17 @@ def solve(samples, masks, s0, k):
     if best is None:
         best = (0, {"gains": [1, 1, 1]}, s0)
     q = dict(best[1]); r = best[2]
-    fl = r["face_l"]
-    ev = float(np.clip(np.log2(FACE_L / fl), -0.3, 0.3) * k) if fl and not 0.42 <= fl <= 0.60 else 0.0
     b = r["black"]
-    if b * 2 ** ev > 0.045:                                              # الأسود النهائي (بعد التعريض) نحو 0.03
-        bp = (b * 2 ** ev - 0.03) / (2 ** ev - 0.03)
-        q["black"] = float(min(max(bp, 0.0), 0.08) * k)
-        if ev:                                                           # التعريض يُعاد حسابه بعد خفض الأسود
-            fl2 = (fl - q["black"]) / (1 - q["black"])
-            ev = float(np.clip(np.log2(FACE_L / max(fl2, 1e-3)), -0.3, 0.3) * k)
-    if ev:
+    if b > 0.045:                                                        # الأسود نحو 0.03
+        q["black"] = float(min(max((b - 0.03) / (1 - 0.03), 0.0), 0.08) * k)
+    meas = lambda qq: agg([stats(apply_params(x, qq), m) for x, m in zip(samples, masks)])
+    for _ in range(2):                                                   # التعريض يُقاس بعد الأسود (حلقة مغلقة)
+        fl = meas(q)["face_l"]
+        if not fl or 0.42 <= fl <= 0.60:
+            break
+        ev = float(np.clip(q.get("ev", 0.0) + np.log2(FACE_L / fl) * k, -0.3, 0.3))
+        if abs(ev - q.get("ev", 0.0)) < 0.01:
+            break
         q["ev"] = ev
     M = s0["colorful"]
     if M < 20:
