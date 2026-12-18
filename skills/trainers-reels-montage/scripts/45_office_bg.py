@@ -6,7 +6,7 @@
   python3 45_office_bg.py <work> apply   --bg <اسم|صورة> [--depth 0.6] [--dark-edge 0..1] [--from ث --to ث]
   python3 45_office_bg.py <work> off                                   ← يرجع الفريمات الأصلية
 
-  --bg: خلفية جاهزة (wood · library · window · studio · green · glass · curtain) أو مسار صورة يرسلها المدرب (مكتبه مثلاً).
+  --bg: خلفية جاهزة (wood · library · window · studio · green · glass · curtain · curtain-chair) أو مسار صورة يرسلها المدرب (مكتبه مثلاً).
   --depth 0..1: قوة الإحساس بالمسافة (ضبابية الخلفية + الظل + الحركة). الافتراضي 0.6.
   --dark-edge 0..1: معالجة الهالة الفاتحة حول الرأس أمام خلفية داكنة. تُحسب تلقائياً من سطوع الخلفية (0 = معطّلة).
 
