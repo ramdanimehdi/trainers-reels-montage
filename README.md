@@ -107,6 +107,7 @@
 | | |
 |---|---|
 | **الكرسي الأبيض** ![](docs/gallery/stage-style.jpg) | **ستايلات الإضاءة** ![](docs/gallery/light-styles.jpg) |
+| **تصحيح الألوان والمطابقة** ![](docs/gallery/color-fix.jpg) | |
 | **الرجل الخطّي** ![](docs/gallery/stick-style.jpg) | **السبورة البيضاء** ![](docs/gallery/whiteboard-style.jpg) |
 | **المخطط المجسّم** ![](docs/gallery/iso-style.jpg) | **العرض التقني الداكن** ![](docs/gallery/keynote-style.jpg) |
 | **الاستوديو** ![](docs/gallery/studio-style.jpg) | **لوحة التوصيل** ![](docs/gallery/plug-style.jpg) |
