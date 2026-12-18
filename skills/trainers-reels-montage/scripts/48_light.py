@@ -175,6 +175,11 @@ def grade(i, dst):
         sm = u * u * (3 - 2 * u)                                       # انتقال ناعم بين الجهتين
         gain = 1 + K["falloff"] * k * (1 - 2 * sm)
         p = p * gain[None, :, None]
+    rws = np.where(m.max(axis=1) > 0.5)[0]
+    if K.get("body_falloff") and len(rws) > 10:                         # الضوء على الوجه وأعلى الجسم، وما تحته أخفت
+        y0, y1 = rws[0], rws[-1]
+        v = smooth(y0 + 0.40 * (y1 - y0), y1, np.arange(FH).astype(np.float32))
+        p = p * (1 - K["body_falloff"] * k * v)[:, None, None]
 
     if G.get("bgonly"):                                                 # الخلفية فقط: المتحدث كما صُوِّر، إلا حافته ولمعتها
         p = a.copy()
@@ -199,9 +204,13 @@ def grade(i, dst):
     recol = (b @ LUMA)[..., None] * warmc                               # لون المكان بنفس سطوع كل نقطة
     recol = recol / np.maximum(recol.max(axis=-1, keepdims=True), 1.0)  # بلا قصّ يحوّل البرتقالي إلى أصفر
     b = b * (1 - s) + recol * s
+    if B.get("desat"):                                                   # خلفية سوداء حقيقية لا ملوّنة
+        gl = (b @ LUMA)[..., None]
+        b = gl + (b - gl) * (1 - B["desat"] * k)
     yy, xx = np.mgrid[0:FH, 0:FW].astype(np.float32)
     vig = 1 - B.get("vignette", 0) * k * np.clip(((xx / FW - 0.5) ** 2 * 1.6 + (yy / FH - 0.55) ** 2), 0, 1)
     b = b * vig[..., None]
+    glow = B.get("glow")                                                 # انعكاس مصباح جانبي على الجدار (لا مصباح مرسوم)
     if "face_l" in S:
         face_l, bg_l = S["face_l"] * 2.0 ** (S.get("ev", 0) * k), S["bg_l"]
     else:
@@ -217,6 +226,11 @@ def grade(i, dst):
         b = b * np.where(Lb > 0.9, (0.9 + 0.08 * (1 - np.exp(-(Lb - 0.9) / 0.08))) / np.maximum(Lb, 1e-3), 1.0)[..., None]
     else:
         b = b * sc
+    if glow:                                                             # بقعة دافئة ناعمة على الجدار من جهة المصباح
+        yy2, xx2 = np.mgrid[0:FH, 0:FW].astype(np.float32)
+        gx = glow["x"] if glow.get("side", "left") == "left" else 1 - glow["x"]
+        dd = ((xx2 / FW - gx) / glow["rx"]) ** 2 + ((yy2 / FH - glow["y"]) / glow["ry"]) ** 2
+        b = 1 - (1 - b) * (1 - (np.exp(-dd) * glow["strength"] * k)[..., None] * np.array(glow["color"], np.float32))
 
     # ── 3) اللمعة على الشعر والكتفين
     R = st["rim"]
@@ -231,13 +245,20 @@ def grade(i, dst):
     rc = 0.55 * np.array(R["color"], np.float32) + 0.45 * behind
     # إزالة بقايا لون الغرفة القديمة على الحافة (هالة زرقاء فوق الشعر مثلاً): نلوّن الحافة بلون المكان الجديد
     dec = np.clip(m - np.asarray(OB.edge_matte(m0, 7, 1.5), np.float32) / 255, 0, 1)[..., None] * 0.8
-    pl = (p @ LUMA)[..., None]
+    pl = (p @ LUMA)[..., None] * float(np.clip(bg_l * sc / 0.25, 0.35, 1.0))   # أمام خلفية داكنة فقط تُغمَّق الحافة حتى لا تبقى هالة
     p = p * (1 - dec) + np.clip(pl * rc / max(float(rc.reshape(-1, 3).mean(axis=0) @ LUMA), 1e-3), 0, 1) * dec
-    bright = np.clip(bg_l / 0.45, 0.15, 1.0)                            # أمام الداكن تكاد لا توجد لمعة
-    w = (band * R["strength"] * bright * k)[..., None]
+    bright = np.clip(bg_l / 0.45, R.get("floor", 0.15), 1.0)             # أمام الداكن تكاد لا توجد لمعة (إلا إن طلب الستايل فصلاً)
+    if R.get("side") and len(cols) > 10:                                 # اللمعة أقوى من جهة المصباح
+        uu = np.clip((np.arange(FW) - cols[0]) / max(1, cols[-1] - cols[0]), 0, 1)
+        if R["side"] == "right":
+            uu = 1 - uu
+        band = band * (1 + R.get("side_bias", 0.6) * (1 - 2 * uu))[None, :]
+    w = (np.clip(band, 0, 1.6) * R["strength"] * bright * k)[..., None]
     p = 1 - (1 - p) * (1 - rc * w)                                      # screen
 
-    out = b * (1 - m[..., None]) + p * m[..., None]
+    dw = float(np.clip((0.25 - bg_l * sc) / 0.15, 0, 1))               # أمام خلفية داكنة: قناع أضيق يقصّ حافة الغرفة القديمة الفاتحة
+    mc = m if dw <= 0 else m * (1 - dw) + np.asarray(OB.edge_matte(m0, 7, 1.2), np.float32) / 255 * dw
+    out = b * (1 - mc[..., None]) + p * mc[..., None]
     rng = np.random.default_rng(i)
     out += rng.normal(0, st.get("grain", 0.0), out.shape[:2])[..., None]
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(dst, quality=93)
