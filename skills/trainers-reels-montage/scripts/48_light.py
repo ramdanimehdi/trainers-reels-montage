@@ -189,7 +189,11 @@ def grade(i, dst):
     else:
         mean = b[sel].mean(axis=0) if sel.any() else b.reshape(-1, 3).mean(axis=0)
         warm = float(mean[0] / max(mean[2], 1e-3))
-    need = np.clip((B["warm_target"] - warm) / max(B["warm_target"] - 1.0, 1e-3), 0, 1)   # الدافئة أصلاً لا تُدفّأ مرتين
+    wt = B["warm_target"]                                               # نسبة الأحمر إلى الأزرق المطلوبة: >1 دافئ، <1 بارد
+    if wt >= 1:
+        need = np.clip((wt - warm) / max(wt - 1.0, 1e-3), 0, 1)         # الدافئة أصلاً لا تُدفّأ مرتين
+    else:
+        need = np.clip((warm - wt) / max(1.0 - wt, 1e-3), 0, 1)         # الباردة أصلاً لا تُبرَّد مرتين
     s = B["mix"] * need * k
     warmc = np.array(B["tint"], np.float32); warmc = warmc / float(warmc @ LUMA)
     recol = (b @ LUMA)[..., None] * warmc                               # لون المكان بنفس سطوع كل نقطة
@@ -204,7 +208,15 @@ def grade(i, dst):
         face_l = float((p @ LUMA)[m > 0.6].mean()) if (m > 0.6).any() else 0.6
         bg_l = float((b @ LUMA)[sel].mean()) if sel.any() else 0.5
     target = min(bg_l, face_l * B["exposure"])                         # الخلفية أغمق من الوجه بدرجة، لا أسطع
-    b = b * (1 - k + k * (target / max(bg_l, 1e-3)))
+    sc = 1 - k + k * (target / max(bg_l, 1e-3))
+    if B.get("keep_lights"):                                            # خطوط الضوء في الخلفية تبقى أسطع من الجدار
+        Lb = b @ LUMA
+        keep = (smooth(0.62, 0.9, Lb) * B["keep_lights"])[..., None]
+        b = b * (sc + (1 - sc) * keep)
+        Lb = b @ LUMA                                                   # ولا تحترق: ضغط ناعم فوق 0.9
+        b = b * np.where(Lb > 0.9, (0.9 + 0.08 * (1 - np.exp(-(Lb - 0.9) / 0.08))) / np.maximum(Lb, 1e-3), 1.0)[..., None]
+    else:
+        b = b * sc
 
     # ── 3) اللمعة على الشعر والكتفين
     R = st["rim"]
