@@ -4,6 +4,14 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.20: ستايلات الإضاءة — [الدليل](skills/trainers-reels-montage/references/light-styles.md)
+![](docs/gallery/light-styles.jpg)
+
+| قل هذه الجملة | ماذا يحدث |
+|---|---|
+| «طبّق الإضاءة الدافئة» | ستايل `warm-gold`: ضوء ناعم من يسار الكادر، خلفية برتقالية دافئة أغمق من وجهك، لمعة ذهبية على الشعر والكتفين، وبشرتك وقميصك الأبيض بلونهما |
+| «أضف ستايل إضاءة: …» | تصفه بالكلام (الجهة، الدفء، الظل، لون الخلفية)، فيُحفظ ستايلاً بإسمه ويُجرَّب على فيديوك قبل اعتماده |
+
 ## الجديد في 2.19: ستايل «الكرسي الأبيض»
 
 | قل هذه الجملة | ما يحدث | الدليل |
@@ -92,7 +100,7 @@
 
 | | |
 |---|---|
-| **الكرسي الأبيض** ![](docs/gallery/stage-style.jpg) | |
+| **الكرسي الأبيض** ![](docs/gallery/stage-style.jpg) | **ستايلات الإضاءة** ![](docs/gallery/light-styles.jpg) |
 | **الرجل الخطّي** ![](docs/gallery/stick-style.jpg) | **السبورة البيضاء** ![](docs/gallery/whiteboard-style.jpg) |
 | **المخطط المجسّم** ![](docs/gallery/iso-style.jpg) | **العرض التقني الداكن** ![](docs/gallery/keynote-style.jpg) |
 | **الاستوديو** ![](docs/gallery/studio-style.jpg) | **لوحة التوصيل** ![](docs/gallery/plug-style.jpg) |
