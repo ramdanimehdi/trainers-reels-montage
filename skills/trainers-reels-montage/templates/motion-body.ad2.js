@@ -13,6 +13,7 @@
                وأنواعها: doc · glass · meter · phones · pills · comment — ستايل «الشاشة المقسومة»: references/split-style.md.
    الاستوديو (2.14): look:'floor' أرضية فاتحة بمنظور · win: wide|card|circle|frame لكل مشهد مع morph:true · head.hl/red/small · tag مؤثر صوتي فوق العنوان
                وأنواعها: wave · pack · level · eq · burst · ring — ستايل «الاستوديو»: references/studio-style.md.
+   oneText:true (2.19.1): الكابشن أو كلمات الشاشة، لا الاثنان — يختفي الكابشن آلياً ما دام فوق الوجه عنصر ظاهر.
    الكرسي الأبيض (2.19): seamless (لقطة واحدة) · face.light · cam (كاميرا واحدة بزوم وwhip) · face.mask وعناصر hw · rec · phones · stepper · count · num · vs · ribbon · chart · place · ok · pix · dots · behind
                — ستايل «الكرسي الأبيض»: references/stage-style.md.
    الانتقال tr: soft (الافتراضي) · cut · whip · iris · blinds · slices · clock · flash · dip · glitch · softwipe · zoomwipe.
@@ -787,7 +788,10 @@ function capPlain(t,S,card){var ws=card.w,n=STYLE.capWords||3,cur=0;for(var i=0;
   lay.lines.forEach(function(line,k){var px=cx0+lay.widths[k]/2,cy=cy0+k*lh;line.forEach(function(o){var cx=px-o.ww/2;px-=o.ww+18;
     var lt=S.split&&!S.dark;X.save();if(!lt){X.shadowColor='rgba(0,0,0,.75)';X.shadowBlur=22;X.shadowOffsetY=5;}T(o.tx,cx,cy+fs*0.04,lay.f,o.w.hot&&STYLE.capHot!=='none'?(lt?ACC:ACC2):(lt?INKD:'#fff'));X.restore();});});
   X.restore();}
-function caption(t,S){if(STYLE.capStyle==='none')return;var card=capCard(t);if(!card)return;if(S.type==='endcard'&&!S.caps)return;if(STYLE.hookStyle==='boxes'&&STYLE.hookCaps===false&&S.i===0&&t<hookEnd())return;if(STYLE.capStyle==='plain')return capPlain(t,S,card);var face=S.type==='face',fs=(face?76:94)+(CAPOFF.fs||0),mw=(face?940:1000)+(CAPOFF.mw||0),lay=capLay(card.w,fs,mw,20),lh,
+var DECO={pix:1,dots:1,rec:1};
+function caption(t,S){if(STYLE.capStyle==='none')return;
+  /* oneText: الكابشن أو كلمات الشاشة، لا الاثنان — يختفي الكابشن ما دام فوق الوجه عنصر ظاهر (الزخارف لا تُحسب) */
+  if(STYLE.oneText&&S.type==='face'&&((S.i===0&&STYLE.hook)||(S.items||[]).some(function(it){var a=it.at;if(a===null||a===undefined)a=S.a;return !DECO[it.type]&&a<=t+0.02})))return;var card=capCard(t);if(!card)return;if(S.type==='endcard'&&!S.caps)return;if(STYLE.hookStyle==='boxes'&&STYLE.hookCaps===false&&S.i===0&&t<hookEnd())return;if(STYLE.capStyle==='plain')return capPlain(t,S,card);var face=S.type==='face',fs=(face?76:94)+(CAPOFF.fs||0),mw=(face?940:1000)+(CAPOFF.mw||0),lay=capLay(card.w,fs,mw,20),lh,
     sc=CAPOFF.sc===undefined?1:CAPOFF.sc;
   if(!face)for(var g=0;g<20&&lay.lines.length*(fs*1.38+8)>340;g++){fs-=3;lay=capLay(card.w,fs,mw,20)}
   lh=fs*1.38+8;var top=(face?1255:215)+(CAPOFF.dy||0),H0=lay.lines.length*lh,cx0=540+(CAPOFF.dx||0);

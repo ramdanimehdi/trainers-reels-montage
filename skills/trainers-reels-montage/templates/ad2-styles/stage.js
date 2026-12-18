@@ -11,7 +11,8 @@ var STYLE = {
   hook: null,              // هوك الشاشة هو أول hw في المشهد الأول
   seamless: true,          // لقطة واحدة: العناصر وحدها تتبدل بين المشاهد
   face: { light: true, zoomY: 1250, mask: 'mask' },   // light أرضية بيضاء بلا ظل · zoomY مركز الزوم (الجسم) · mask مجلد الأقنعة لـbehind (احذفه إن لم يوجد)
-  capStyle: 'none',
+  capStyle: 'none',        // الكلمتان تحملان الفكرة. إن أعدت الكابشن ('plain') فاترك oneText ليختفي حين تظهر الكلمات
+  oneText: true,
   tr: 'cut',
   cam: [                   // الكاميرا: at كلمة أو ثانية · z الزوم · x/y انزياح بالبكسل · d مدة الانسياب · whip قفزة سريعة
     { at: 0, z: 1.0, y: 0 },
