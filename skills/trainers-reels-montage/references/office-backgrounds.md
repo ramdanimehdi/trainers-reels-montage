@@ -77,6 +77,45 @@ node scripts/04_render_frames.js <work> all --force                           # 
 - `--dark-edge` من 0 إلى 1 يتجاوز الحساب التلقائي، في المعاينة وفي التطبيق: ارفعه إذا بقيت هالة مع صورة مدرب متوسطة الإضاءة، واخفضه أو اجعله `0` إذا تآكلت أطراف الأصابع أو الشعر.
 - القيمة المستعملة تُحفظ في `theme.json` تحت `officeBg.darkEdge`.
 
+## برومبتات للمدرب: توليد خلفية أو تغيير إضاءتها
+
+يولّد المدرب الصورة بنفسه في أي أداة صور (ChatGPT مثلاً) ويرسلها، فتُضاف إلى البنك.
+
+**1. خلفية جديدة.** إن كانت لديه صورة مرجعية يعجبه جوّها، يرفقها ويقول إنها للجو فقط:
+
+```
+Use the attached photo only as a MOOD reference. Do NOT copy its design. Create an ORIGINAL empty background plate for a vertical talking-head video.
+- Vertical 9:16, at least 1080x1920.
+- The CENTER of the wall stays plain and calm: a person sits in front of it, head at about 35-40% from the top.
+- Decoration (art, lights, shelves) on the SIDES or the upper corner, never behind the head.
+- [المكان والمواد والألوان]
+- Light: [اللون بالكلفن، مثل warm 2700-3000K practical lights], soft key light from the LEFT.
+- Camera straight on, at seated eye level (about 120 cm), 35mm look, the wall about 2 m behind the person.
+- Realistic photograph, natural colors, slight depth, no HDR look, no heavy vignette.
+- No people, no text, no logos, no screens.
+```
+
+لنسخة بكرسي يُزاد سطر: `Keep one modern armchair centered, seen straight on, empty, with its legs and the floor visible.`
+
+**2. تغيير إضاءة خلفية موجودة**، مثل صورة مكتبه الحقيقي ليناسب ستايل إضاءة.
+
+الجملة الحارسة في آخر البرومبت تمنع الأداة من تغيير المكان نفسه. أصلها في أداة Relight في OpenFilm (MIT).
+
+صِف الضوء بأربعة أشياء:
+- **الاتجاه:** يسار الكادر، يمينه، أعلى، خلف.
+- **اللون بالكلفن:** 3200K دافئ أبيض، 5600K نهاري، 1900K شمعة، أو «أزرق بارد».
+- **القوة:** خافت، متوسط، ساطع.
+- **النعومة:** ناعم بظلال متدرجة، أو حاد بظلال واضحة.
+- **ضوء ثانٍ أضعف** مقابل الأول إن لزم (fill من الأمام أو rim من الخلف).
+
+```
+Relight the reference picture with a soft, diffused [warm white 3200 K] key light from the [left], [dim and moody], gentle feathered shadows and a smooth falloff, and a fainter [cool blue] rim light from behind.
+Keep every object, the framing, the perspective and the layout of the room exactly the same, and change only the light, the shadows and the color of the light.
+No people, no text.
+```
+
+**لا تُستعمل إعادة الإضاءة بالذكاء الاصطناعي على صورة المدرب أو فيديوه:** النموذج يعيد رسم الوجه. إضاءة المتحدث تتم بـ`48_light.py` وحده (`references/light-styles.md`).
+
 ## الفحص قبل التسليم
 
 افحص لوحة المعاينة ولوحة لقطات الريل النهائي بعينك:

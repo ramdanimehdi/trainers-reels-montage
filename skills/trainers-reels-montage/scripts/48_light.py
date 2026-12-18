@@ -5,6 +5,7 @@
   python3 48_light.py <work> preview --style warm-gold [--strength 0..1.5] [ثوانٍ…]  ← لوحة قبل/بعد فقط (لا يلمس vfr)
   python3 48_light.py <work> apply   --style warm-gold [--strength 1] [--face] [--from ث --to ث]
   الافتراضي (الأسلم): الخلفية فقط، والمتحدث كما صُوِّر، إلا حافته الرفيعة ولمعتها حتى لا يبدو ملصوقاً.
+  --split ظلال,إضاءات (من -1 بارد إلى 1 دافئ، مثل -0.4,0.3) · --clarity 0..1: تلوين الظلال والإضاءات والوضوح فوق أي ستايل.
   --face: يعالج المتحدث أيضاً (الضوء الرئيسي وتصحيح الألوان)، بحارس الوجه. لفيديو معتم أو عند طلب المدرب.
   python3 48_light.py <work> off                                                 ← يرجع الفريمات كما كانت قبل الإضاءة
 
@@ -17,7 +18,8 @@
   2) الخلفية: تقترب من لون المكان المطلوب بقدر ما تحتاج (الخلفية الدافئة أصلاً لا تُدفّأ مرتين)، وأغمق من الوجه، وضبابية قليلاً.
   3) اللمعة: ضوء رفيع على حواف الشعر والكتفين بلون الستايل ممزوجاً بلون الخلفية خلفه، ويضعف أمام الخلفية الداكنة.
   4) تصحيح ألوان المتحدث إن كان في الستايل «tone»: تعريض، تباين، إضاءات/ظلال، تشبّع وحيوية، لمعان الجبهة، حدّة.
-  5) حبيبات خفيفة موحّدة فوق الصورة.
+  5) «look» إن وُجد (أو --split / --clarity): تلوين الظلال والإضاءات والوضوح، على الخلفية دائماً وعلى المتحدث مع --face فقط.
+  6) حبيبات خفيفة موحّدة فوق الصورة.
 قبل التطبيق يحلّل عيّنة من 15 فريماً (سطوع الوجه والخلفية ودفؤها)، فتثبت القيم على الفيديو كله بلا وميض.
 """
 import importlib.util, json, os, shutil, sys
@@ -77,6 +79,35 @@ def tone(p, m, T, k, ev):
         bl = np.asarray(Image.fromarray((np.clip(p, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
         p = p + (p - bl) * T["sharpness"] * k * 10
     return np.clip(p, 0, 1)
+
+
+ORANGE = np.array([1.0, 0.55, 0.15], np.float32)
+TEAL = np.array([0.10, 0.62, 0.72], np.float32)
+
+
+def look(x, LK, k, mask=None):
+    """تلوين الظلال والإضاءات (split toning) والوضوح (clarity)، كما في لوحات تعديل الصور.
+    split_shadows / split_highlights من -1 (أزرق مخضر بارد) إلى 1 (برتقالي دافئ)، والسطوع لا يتغير.
+    clarity من -1 إلى 1: تباين التفاصيل المتوسطة (الملمس) بلا لمس الأبيض والأسود."""
+    if not LK:
+        return x
+    L = (x @ LUMA)[..., None]
+    out = x
+    for key, wgt in (("split_shadows", 1 - smooth(0.08, 0.55, L)), ("split_highlights", smooth(0.45, 0.92, L))):
+        v = float(LK.get(key, 0)) * k
+        if v:
+            c = ORANGE if v > 0 else TEAL
+            d = c - float(c @ LUMA)                                     # اتجاه لون بلا سطوع
+            out = out + wgt * abs(v) * 0.16 * d
+    cl = float(LK.get("clarity", 0)) * k
+    if cl:
+        u8 = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+        bl = np.asarray(u8.filter(ImageFilter.GaussianBlur(max(4, FW / 90))), np.float32) / 255
+        mid = (4 * L * (1 - L))                                         # الأوساط فقط
+        out = out + (out - bl) * cl * 0.9 * mid
+    if mask is not None:
+        out = x + (out - x) * mask
+    return np.clip(out, 0, 1)
 
 
 def skin_mask(a, m):
@@ -158,6 +189,8 @@ def grade(i, dst):
     S = G.get("stats") or {}
     if st.get("tone"):
         p = tone(p, m, st["tone"], k, S.get("ev", st["tone"].get("ev", 0)))
+    if st.get("look"):
+        p = look(p, st["look"], k)
     # حماية الأبيض من الاحتراق (القميص): ما فوق 0.86 يُضغط بنعومة
     Lp = p @ LUMA
     over = np.clip(Lp - 0.86, 0, None)
@@ -226,6 +259,8 @@ def grade(i, dst):
         b = b * np.where(Lb > 0.9, (0.9 + 0.08 * (1 - np.exp(-(Lb - 0.9) / 0.08))) / np.maximum(Lb, 1e-3), 1.0)[..., None]
     else:
         b = b * sc
+    if st.get("look"):                                                   # تلوين الظلال والإضاءات والوضوح على الخلفية
+        b = look(b, st["look"], k)
     if glow:                                                             # بقعة دافئة ناعمة على الجدار من جهة المصباح
         yy2, xx2 = np.mgrid[0:FH, 0:FW].astype(np.float32)
         gx = glow["x"] if glow.get("side", "left") == "left" else 1 - glow["x"]
@@ -277,7 +312,15 @@ def frames(W):
 
 def run(W, a, mode):
     name = opt(a, "--style") or die("حدّد --style (python3 48_light.py <work> list)")
-    st = light_styles.get(name)
+    st = dict(light_styles.get(name))
+    LK = dict(st.get("look") or {})                                     # تعديل من سطر الأمر فوق الستايل
+    if opt(a, "--split"):
+        sh, hi = (float(v) for v in opt(a, "--split").split(","))
+        LK.update(split_shadows=sh, split_highlights=hi)
+    if opt(a, "--clarity"):
+        LK["clarity"] = float(opt(a, "--clarity"))
+    if LK:
+        st["look"] = LK
     k = max(0.0, min(1.5, opt(a, "--strength", 1.0, float)))
     bgonly = "--face" not in a                                          # الافتراضي: الخلفية فقط، والوجه كما صُوِّر
     src, ids = frames(W)
@@ -303,7 +346,7 @@ def run(W, a, mode):
         print("📊 التسجيل: سطوع الوجه %.2f · الخلفية %.2f · دفؤها %.2f ← تعريض %+.2f EV" % (stats["face_l"], stats["bg_l"], stats["warm"], ev))
     _init(st, k, src, mdir, blur_bg, stats, bgonly)
     if mode == "preview":
-        skip = {n + 1 for n, x in enumerate(a) if x.startswith("--")}
+        skip = {n + 1 for n, x in enumerate(a) if x in ("--style", "--strength", "--split", "--clarity", "--from", "--to")}
         ts = [float(x) for n, x in enumerate(a) if n not in skip and x.replace(".", "", 1).isdigit()] or \
              [len(ids) / 30 * f for f in (0.15, 0.5, 0.85)]
         out_dir = os.path.join(W, "lightprev"); os.makedirs(out_dir, exist_ok=True)
