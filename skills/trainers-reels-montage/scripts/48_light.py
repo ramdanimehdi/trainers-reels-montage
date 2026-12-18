@@ -14,7 +14,9 @@
   1) الضوء الرئيسي: لون خفيف على المتحدث لا يصل إلى أفتح المناطق (القميص الأبيض يبقى أبيض)، وجهة أسطع من الأخرى بفرق ناعم.
   2) الخلفية: تقترب من لون المكان المطلوب بقدر ما تحتاج (الخلفية الدافئة أصلاً لا تُدفّأ مرتين)، وأغمق من الوجه، وضبابية قليلاً.
   3) اللمعة: ضوء رفيع على حواف الشعر والكتفين بلون الستايل ممزوجاً بلون الخلفية خلفه، ويضعف أمام الخلفية الداكنة.
-  4) حبيبات خفيفة موحّدة فوق الصورة.
+  4) تصحيح ألوان المتحدث إن كان في الستايل «tone»: تعريض، تباين، إضاءات/ظلال، تشبّع وحيوية، لمعان الجبهة، حدّة.
+  5) حبيبات خفيفة موحّدة فوق الصورة.
+قبل التطبيق يحلّل عيّنة من 15 فريماً (سطوع الوجه والخلفية ودفؤها)، فتثبت القيم على الفيديو كله بلا وميض.
 """
 import importlib.util, json, os, shutil, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -34,8 +36,75 @@ LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 G = {}
 
 
-def _init(style, strength, src, mdir, blur_bg):
-    G.update(st=style, k=strength, src=src, mdir=mdir, blur=blur_bg)
+def _init(style, strength, src, mdir, blur_bg, stats=None):
+    G.update(st=style, k=strength, src=src, mdir=mdir, blur=blur_bg, stats=stats)
+
+
+def smooth(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def tone(p, m, T, k, ev):
+    """تصحيح ألوان المتحدث: تعريض، تباين، إضاءات/ظلال/أبيض/أسود، تشبّع وحيوية، لمعان الجبهة، حدّة."""
+    p = p * (2.0 ** (ev * k))
+    L = np.clip(p @ LUMA, 1e-4, 4)
+    L2 = L + T.get("shadows", 0) * k * 0.35 * (1 - smooth(0.0, 0.55, L)) * L
+    L2 = L2 + T.get("highlights", 0) * k * 0.30 * smooth(0.45, 1.0, L2) * L2
+    L2 = L2 * (1 + T.get("whites", 0) * k * 0.4 * smooth(0.75, 1.0, L2))
+    L2 = L2 + T.get("blacks", 0) * k * 0.25 * (1 - smooth(0.0, 0.18, L2)) * L2 * 2
+    c = T.get("contrast", 0) * k
+    L2 = 0.5 + (L2 - 0.5) * (1 + c)
+    p = p * (np.clip(L2, 0, 1.2) / L)[..., None]
+    if T.get("magenta"):
+        p = p * np.array([1.0, 1 - 0.004 * T["magenta"] * k, 1.0], np.float32)
+    g = (p @ LUMA)[..., None]
+    sat = np.abs(p - g).max(axis=-1, keepdims=True)
+    amt = T.get("saturation", 0) * k + T.get("vibrance", 0) * k * (1 - np.clip(sat / 0.35, 0, 1))   # الحيوية للباهت أكثر
+    p = g + (p - g) * (1 + amt)
+    if T.get("shine"):                                                  # لمعان الجبهة: إضاءات فاتحة باهتة في أعلى المتحدث
+        rows = np.where(m.max(axis=1) > 0.5)[0]
+        if len(rows) > 10:
+            y0, y1 = rows[0], rows[-1]
+            top = (np.arange(FH) < y0 + 0.35 * (y1 - y0)).astype(np.float32)[:, None]
+            L = p @ LUMA
+            w = smooth(0.72, 0.95, L) * (1 - np.clip(np.abs(p - L[..., None]).max(-1) / 0.25, 0, 1)) * top * m
+            Lc = 0.72 + (L - 0.72) * (1 - T["shine"] * k)
+            p = p * (1 + w[..., None] * (np.clip(Lc / np.maximum(L, 1e-3), 0, 1)[..., None] - 1))
+    if T.get("sharpness"):
+        bl = np.asarray(Image.fromarray((np.clip(p, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
+        p = p + (p - bl) * T["sharpness"] * k * 10
+    return np.clip(p, 0, 1)
+
+
+def skin_mask(a, m):
+    """بشرة الوجه والرقبة: أعلى المتحدث، ولون بشرة (أحمر > أخضر > أزرق) بسطوع متوسط — لا الشعر ولا القميص."""
+    rows = np.where(m.max(axis=1) > 0.5)[0]
+    if len(rows) < 10:
+        return np.zeros(m.shape, np.float32)
+    top = (np.arange(FH) < rows[0] + 0.42 * (rows[-1] - rows[0])).astype(np.float32)[:, None]
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    L = a @ LUMA
+    sk = (r > g * 1.04) & (g > b * 1.02) & (L > 0.18) & (L < 0.92) & (r - b > 0.06)
+    sk = np.asarray(Image.fromarray((sk * top * (m > 0.6) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6)), np.float32) / 255
+    return sk
+
+
+def measure(i):
+    """سطوع الوجه والخلفية ودفؤها في فريم — تُجمع من عيّنة فريمات فتثبت القيم على الفيديو كله بلا وميض."""
+    fr = Image.open(os.path.join(G["src"], "%05d.jpg" % i)).convert("RGB")
+    if fr.size != (FW, FH):
+        fr = fr.resize((FW, FH), Image.LANCZOS)
+    a = np.asarray(fr, np.float32) / 255
+    m = _mask(i)
+    if m is None:
+        return None
+    L = a @ LUMA
+    sel = m < 0.5
+    sk = skin_mask(a, m) > 0.5
+    face = sk if sk.sum() > 400 else (m > 0.6)
+    mean = a[sel].mean(axis=0)
+    return (float(mean[0] / max(mean[2], 1e-3)), float(L[face].mean()) if face.any() else 0.6, float(L[sel].mean()))
 
 
 def _mask_at(mdir, i):
@@ -84,6 +153,17 @@ def grade(i, dst):
     tint = np.array(K["tint"], np.float32)
     hw = np.clip((lum - 0.70) / 0.22, 0, 1)[..., None]                   # أفتح المناطق (القميص) لا يصلها اللون
     p = a * (1 + (tint - 1) * k * (1 - 0.85 * hw))
+    S = G.get("stats") or {}
+    if st.get("tone"):
+        p = tone(p, m, st["tone"], k, S.get("ev", st["tone"].get("ev", 0)))
+    # حماية الأبيض من الاحتراق (القميص): ما فوق 0.86 يُضغط بنعومة
+    Lp = p @ LUMA
+    over = np.clip(Lp - 0.86, 0, None)
+    p = p * (np.where(Lp > 0.86, (0.86 + 0.12 * (1 - np.exp(-over / 0.12))) / np.maximum(Lp, 1e-3), 1.0))[..., None]
+    # حارس الوجه: البشرة تأخذ السطوع الجديد بلون بشرتها الأصلي، فلا يتلوّن الوجه ولا تضيع ملامحه
+    gd = skin_mask(a, m)[..., None] * st.get("face_guard", 0.8)
+    La = np.maximum(a @ LUMA, 1e-3)[..., None]
+    p = p * (1 - gd) + np.clip(a * ((p @ LUMA)[..., None] / La), 0, 1) * gd
     cols = np.where(m.max(axis=0) > 0.5)[0]
     if len(cols) > 10 and K["side"] in ("left", "right"):
         x0, x1 = cols[0], cols[-1]
@@ -99,8 +179,11 @@ def grade(i, dst):
     inv = 1 - m
     b = soft_blur(a, inv, B["blur"] * G["blur"])
     sel = inv > 0.5
-    mean = b[sel].mean(axis=0) if sel.any() else b.reshape(-1, 3).mean(axis=0)
-    warm = float(mean[0] / max(mean[2], 1e-3))
+    if "warm" in S:
+        warm = S["warm"]
+    else:
+        mean = b[sel].mean(axis=0) if sel.any() else b.reshape(-1, 3).mean(axis=0)
+        warm = float(mean[0] / max(mean[2], 1e-3))
     need = np.clip((B["warm_target"] - warm) / max(B["warm_target"] - 1.0, 1e-3), 0, 1)   # الدافئة أصلاً لا تُدفّأ مرتين
     s = B["mix"] * need * k
     warmc = np.array(B["tint"], np.float32); warmc = warmc / float(warmc @ LUMA)
@@ -110,8 +193,11 @@ def grade(i, dst):
     yy, xx = np.mgrid[0:FH, 0:FW].astype(np.float32)
     vig = 1 - B.get("vignette", 0) * k * np.clip(((xx / FW - 0.5) ** 2 * 1.6 + (yy / FH - 0.55) ** 2), 0, 1)
     b = b * vig[..., None]
-    face_l = float((a @ LUMA)[m > 0.6].mean()) if (m > 0.6).any() else 0.6
-    bg_l = float((b @ LUMA)[sel].mean()) if sel.any() else 0.5
+    if "face_l" in S:
+        face_l, bg_l = S["face_l"] * 2.0 ** (S.get("ev", 0) * k), S["bg_l"]
+    else:
+        face_l = float((p @ LUMA)[m > 0.6].mean()) if (m > 0.6).any() else 0.6
+        bg_l = float((b @ LUMA)[sel].mean()) if sel.any() else 0.5
     target = min(bg_l, face_l * B["exposure"])                         # الخلفية أغمق من الوجه بدرجة، لا أسطع
     b = b * (1 - k + k * (target / max(bg_l, 1e-3)))
 
@@ -162,6 +248,21 @@ def run(W, a, mode):
     th = json.load(open(th_p)) if os.path.exists(th_p) else {}
     blur_bg = 0.0 if th.get("officeBg") else 1.0                       # الخلفية المركّبة ضبابية أصلاً
     _init(st, k, src, mdir, blur_bg)
+    # تحليل التسجيل قبل التعديل: عيّنة من الفريمات ← قيم ثابتة للفيديو كله (لا وميض)
+    n = len(ids); pick = sorted({int(ids[int(j * (n - 1) / 14)]) for j in range(15)}) if n > 1 else [int(ids[0])]
+    ms = [r for r in (measure(i) for i in pick) if r]
+    stats = {}
+    if ms:
+        arr = np.array(ms)
+        stats = {"warm": float(np.median(arr[:, 0])), "face_l": float(np.median(arr[:, 1])), "bg_l": float(np.median(arr[:, 2]))}
+        T = st.get("tone") or {}
+        ev = T.get("ev", 0.0)
+        if T.get("face_target"):                                         # القيم نقطة انطلاق تُكيَّف مع التسجيل
+            ev += float(np.log2(T["face_target"] / max(stats["face_l"] * 2 ** ev, 1e-3)))
+        ev = float(np.clip(ev, -0.25, 0.30))                             # الوجه لا يُحرق ولا يُطفأ: حدود آمنة
+        stats["ev"] = ev
+        print("📊 التسجيل: سطوع الوجه %.2f · الخلفية %.2f · دفؤها %.2f ← تعريض %+.2f EV" % (stats["face_l"], stats["bg_l"], stats["warm"], ev))
+    _init(st, k, src, mdir, blur_bg, stats)
     if mode == "preview":
         skip = {n + 1 for n, x in enumerate(a) if x.startswith("--")}
         ts = [float(x) for n, x in enumerate(a) if n not in skip and x.replace(".", "", 1).isdigit()] or \
@@ -194,7 +295,7 @@ def run(W, a, mode):
             shutil.copyfile(os.path.join(pre, sid + ".jpg"), dst)
     print("💡 أطبّق «%s» على %d فريم (قوة %.2f)…" % (name, len(jobs), k), flush=True)
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1), initializer=_init,
-                             initargs=(st, k, pre, mdir, blur_bg)) as ex:
+                             initargs=(st, k, pre, mdir, blur_bg, stats)) as ex:
         for n, _ in enumerate(ex.map(_job, jobs, chunksize=8), 1):
             if n % 150 == 0:
                 print("  %d/%d" % (n, len(jobs)), flush=True)
