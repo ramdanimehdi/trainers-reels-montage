@@ -3,7 +3,9 @@
 
   python3 48_light.py <work> list                                                ← الستايلات
   python3 48_light.py <work> preview --style warm-gold [--strength 0..1.5] [ثوانٍ…]  ← لوحة قبل/بعد فقط (لا يلمس vfr)
-  python3 48_light.py <work> apply   --style warm-gold [--strength 1] [--from ث --to ث]
+  python3 48_light.py <work> apply   --style warm-gold [--strength 1] [--face] [--from ث --to ث]
+  الافتراضي (الأسلم): الخلفية فقط، والمتحدث كما صُوِّر، إلا حافته الرفيعة ولمعتها حتى لا يبدو ملصوقاً.
+  --face: يعالج المتحدث أيضاً (الضوء الرئيسي وتصحيح الألوان)، بحارس الوجه. لفيديو معتم أو عند طلب المدرب.
   python3 48_light.py <work> off                                                 ← يرجع الفريمات كما كانت قبل الإضاءة
 
 يعمل على <work>/vfr بعد 45_office_bg.py إن استُعملت خلفية (فيأخذ لون الخلفية الجديدة في حسابه)، وقبل 11_behind_text و04_render_frames.
@@ -36,8 +38,8 @@ LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 G = {}
 
 
-def _init(style, strength, src, mdir, blur_bg, stats=None):
-    G.update(st=style, k=strength, src=src, mdir=mdir, blur=blur_bg, stats=stats)
+def _init(style, strength, src, mdir, blur_bg, stats=None, bgonly=False):
+    G.update(st=style, k=strength, src=src, mdir=mdir, blur=blur_bg, stats=stats, bgonly=bgonly)
 
 
 def smooth(e0, e1, x):
@@ -174,6 +176,9 @@ def grade(i, dst):
         gain = 1 + K["falloff"] * k * (1 - 2 * sm)
         p = p * gain[None, :, None]
 
+    if G.get("bgonly"):                                                 # الخلفية فقط: المتحدث كما صُوِّر، إلا حافته ولمعتها
+        p = a.copy()
+
     # ── 2) الخلفية: لون المكان بقدر الحاجة، أغمق من الوجه، وعمق ميدان
     B = st["bg"]
     inv = 1 - m
@@ -241,13 +246,14 @@ def run(W, a, mode):
     name = opt(a, "--style") or die("حدّد --style (python3 48_light.py <work> list)")
     st = light_styles.get(name)
     k = max(0.0, min(1.5, opt(a, "--strength", 1.0, float)))
+    bgonly = "--face" not in a                                          # الافتراضي: الخلفية فقط، والوجه كما صُوِّر
     src, ids = frames(W)
     mdir = os.path.join(W, "bgmask")
     OB.build_masks(W, src, mdir)
     th_p = os.path.join(W, "theme.json")
     th = json.load(open(th_p)) if os.path.exists(th_p) else {}
     blur_bg = 0.0 if th.get("officeBg") else 1.0                       # الخلفية المركّبة ضبابية أصلاً
-    _init(st, k, src, mdir, blur_bg)
+    _init(st, k, src, mdir, blur_bg, None, bgonly)
     # تحليل التسجيل قبل التعديل: عيّنة من الفريمات ← قيم ثابتة للفيديو كله (لا وميض)
     n = len(ids); pick = sorted({int(ids[int(j * (n - 1) / 14)]) for j in range(15)}) if n > 1 else [int(ids[0])]
     ms = [r for r in (measure(i) for i in pick) if r]
@@ -260,9 +266,9 @@ def run(W, a, mode):
         if T.get("face_target"):                                         # القيم نقطة انطلاق تُكيَّف مع التسجيل
             ev += float(np.log2(T["face_target"] / max(stats["face_l"] * 2 ** ev, 1e-3)))
         ev = float(np.clip(ev, -0.25, 0.30))                             # الوجه لا يُحرق ولا يُطفأ: حدود آمنة
-        stats["ev"] = ev
+        stats["ev"] = 0.0 if bgonly else ev
         print("📊 التسجيل: سطوع الوجه %.2f · الخلفية %.2f · دفؤها %.2f ← تعريض %+.2f EV" % (stats["face_l"], stats["bg_l"], stats["warm"], ev))
-    _init(st, k, src, mdir, blur_bg, stats)
+    _init(st, k, src, mdir, blur_bg, stats, bgonly)
     if mode == "preview":
         skip = {n + 1 for n, x in enumerate(a) if x.startswith("--")}
         ts = [float(x) for n, x in enumerate(a) if n not in skip and x.replace(".", "", 1).isdigit()] or \
@@ -295,7 +301,7 @@ def run(W, a, mode):
             shutil.copyfile(os.path.join(pre, sid + ".jpg"), dst)
     print("💡 أطبّق «%s» على %d فريم (قوة %.2f)…" % (name, len(jobs), k), flush=True)
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1), initializer=_init,
-                             initargs=(st, k, pre, mdir, blur_bg, stats)) as ex:
+                             initargs=(st, k, pre, mdir, blur_bg, stats, bgonly)) as ex:
         for n, _ in enumerate(ex.map(_job, jobs, chunksize=8), 1):
             if n % 150 == 0:
                 print("  %d/%d" % (n, len(jobs)), flush=True)
