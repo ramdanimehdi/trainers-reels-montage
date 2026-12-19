@@ -5,10 +5,13 @@
    2. يعطي القالب بدل الفريم صورة مسطّحة فيها مكان الوجه ملوّن، مرتين بلونين، ويرسم الإطار كاملاً (المشهد + الكابشن)،
       فيمرّ مكان الوجه بكل زوم وحركة كاميرا يعملها القالب. البكسل الذي لم يتغير بين المرتين داخل مكان الوجه = شيء مرسوم فوقه.
    3. ❌ إن غطّى الرسم أكثر من --max (3٪) من وسط الوجه في لقطتين متتاليتين. يكتب facecheck.json، وa12_finalcheck.py يقرؤه.
+   الوجه يُكشف على vfr_orig (قبل الخلفية) إن وُجد، والرسم يُفحص فوق vfr. خلفية مركّبة في مجلد آخر؟ مرّر --vfr بفريمات الجدار الأصلي.
    استثناء مقصود (مثلاً رفع الوجه ad2_lift فوق الكابشن)؟ شغّله بـ--vfr على فريمات بلا رفع، أو اكتب السبب في works.md. */
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process'); const open = require('./browser');
 const W = path.resolve(process.argv[2]) + path.sep, A = process.argv, opt = (k, d) => { const i = A.indexOf(k); return i > 0 ? A[i + 1] : d; };
 const STEP = +opt('--step', 0.5), MAX = +opt('--max', 0.03), VFR = path.resolve(opt('--vfr', W + 'vfr')) + path.sep;
+// الوجه يُكشف على الفريمات قبل تغيير الخلفية (vfr_orig) إن وُجدت: خلفية مولّدة فيها رف أو لوحة قد يأخذها الكاشف وجهاً فيعطي ❌ كاذباً
+const FDIR = (!process.argv.includes('--vfr') && fs.existsSync(W + 'vfr_orig')) ? W + 'vfr_orig' + path.sep : VFR;
 const caps = JSON.parse(fs.readFileSync(W + 'caps.json', 'utf8')), th = fs.existsSync(W + 'theme.json') ? JSON.parse(fs.readFileSync(W + 'theme.json', 'utf8')) : {};
 const ext = fs.existsSync(VFR) ? (fs.readdirSync(VFR).find(f => /^\d{5}\.(jpg|webp|png)$/.test(f)) || '').slice(5) : '';
 if (!ext) { console.log('ℹ️  لا فريمات وجه في ' + VFR + ' — لا فحص'); process.exit(0); }
@@ -20,7 +23,7 @@ const times = []; for (let t = 0.25; t < caps.total - 0.1; t += STEP) if (fs.exi
 function faces(ids) {
   const F = {}, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fc_'));
   try {
-    for (const i of ids) fs.symlinkSync(fs.realpathSync(VFR + pad(i) + ext), path.join(tmp, pad(i) + '.jpg'));
+    for (const i of ids) { const fp = fs.existsSync(FDIR + pad(i) + ext) ? FDIR + pad(i) + ext : VFR + pad(i) + ext; fs.symlinkSync(fs.realpathSync(fp), path.join(tmp, pad(i) + '.jpg')); }
     let ok = false;
     if (process.platform === 'darwin') try {
       const exe = path.join(os.homedir(), '.trainers-reels', 'facetrack');

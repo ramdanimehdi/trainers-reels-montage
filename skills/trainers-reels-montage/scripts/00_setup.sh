@@ -33,6 +33,7 @@ python3 -c "import sherpa_onnx" 2>/dev/null && line "إزالة الصدى وا�
 node -e "require.resolve('playwright')" 2>/dev/null && line "playwright (اختياري لمسار الموشن): ✓" || line "playwright (اختياري): غير مثبّت — مسار الموشن يستعمل puppeteer-core مع Chrome بدلاً منه"
 # أدوات 2.1 الاختيارية (references/majed-6x-tools.md)
 have yt-dlp && line "انسخ هذا الأسلوب (yt-dlp، اختياري): ✓" || line "انسخ هذا الأسلوب (اختياري): غير مثبّت — brew install yt-dlp"
+python3 -c "import cv2" 2>/dev/null && line "قص الحواف الدقيق خلف الخلفية الجديدة (اختياري): ✓" || line "قص الحواف الدقيق خلف الخلفية الجديدة (اختياري): غير مثبّت — pip3 install opencv-python-headless"
 python3 -c "import rembg, pymatting" 2>/dev/null && line "قصّ الشعر الناعم (اختياري): ✓" || line "قصّ الشعر الناعم (اختياري): غير مثبّت — pip3 install rembg onnxruntime pymatting"
 # شاشة Remotion اختيارية ولا تؤثر في المحرك الأساسي
 if [ -d "$SCRIPT_DIR/remotion-template/src" ] && have npm; then

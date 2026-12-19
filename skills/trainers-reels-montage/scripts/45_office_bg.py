@@ -3,12 +3,14 @@
 
   python3 45_office_bg.py <work> list                                  ← الخلفيات الجاهزة
   python3 45_office_bg.py <work> preview --bg <اسم|صورة> [--depth 0.6] [--dark-edge 0..1] [ثوانٍ…]  ← لوحة معاينة فقط (لا يلمس vfr)
-  python3 45_office_bg.py <work> apply   --bg <اسم|صورة> [--depth 0.6] [--dark-edge 0..1] [--from ث --to ث]
+  python3 45_office_bg.py <work> apply   --bg <اسم|صورة> [--depth 0.6] [--dark-edge 0..1] [--far] [--no-plate] [--from ث --to ث]
   python3 45_office_bg.py <work> off                                   ← يرجع الفريمات الأصلية
 
   --bg: خلفية جاهزة (wood · library · window · studio · green · glass · curtain · curtain-chair · neon · moon) أو مسار صورة يرسلها المدرب (مكتبه مثلاً).
   --depth 0..1: قوة الإحساس بالمسافة (ضبابية الخلفية + الظل + الحركة). الافتراضي 0.6.
   --dark-edge 0..1: معالجة الهالة الفاتحة حول الرأس أمام خلفية داكنة. تُحسب تلقائياً من سطوع الخلفية (0 = معطّلة).
+  --far: الخلفية أبعد: تظهر الغرفة بعناصرها (نبتة، رف، لوح) بدل تكبيرها، فلا يبدو المتحدث ملصوقاً بها. يناسبه --depth 0.4.
+  --no-plate: عطّل القص الدقيق بلوحة الجدار (يعمل تلقائياً حين الكاميرا ثابتة وopencv مثبّت).
 
 يعمل على <work>/vfr (بعد 03_cut_zoom واستخراج الفريمات، وقبل 11_behind_text و04_render_frames).
 النسخة الأصلية تُحفظ مرة واحدة في <work>/vfr_orig، فإعادة التطبيق بخلفية أخرى تبدأ دائماً من الأصل.
@@ -22,12 +24,20 @@
   6) حبيبات موحّدة فوق الصورة كلها، فتبدو لقطة واحدة.
 
 القناع: personmask.swift (ماك، سريع) لكل فريم، مع تنعيم زمني للحواف. على غير الماك: bodytrack.py (mediapipe).
+القص الدقيق (2.27): حافة قناع Vision مموّهة (~20 بكسل) فتظهر هالة وآثار قص حول الشعر والكتفين. إن كانت الكاميرا ثابتة
+  تُبنى «لوحة الجدار» (<work>/plate.npy): وسيط الفريمات حيث لا يغطي المتحدث البكسل. ثم في شريط الحافة فقط تُحسب الشفافية
+  من الفرق بين الفريم والجدار، ويُستعاد لون المتحدث الحقيقي عند الحافة (يزول لون الجدار القديم). يحتاج opencv-python-headless.
+  الكاميرا متحركة أو لا opencv: قناع مضيَّق مع تنظيف لون الحافة من لون داخل الجسم.
 """
 import json, math, os, shutil, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageFilter
+try:
+    import cv2  # اختياري: القص الدقيق بلوحة الجدار
+except Exception:
+    cv2 = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -147,8 +157,94 @@ def face_scales(mdir, ids):
 G = {}
 
 
-def _init(bg, amb, depth, src_dir, mdir, out_dir, n, dark=0.0):
-    G.update(bg=bg, amb=amb, depth=depth, src=src_dir, mdir=mdir, out=out_dir, n=n, dark=dark)
+def _init(bg, amb, depth, src_dir, mdir, out_dir, n, dark=0.0, far=False, plate=True):
+    G.update(bg=bg, amb=amb, depth=depth, src=src_dir, mdir=mdir, out=out_dir, n=n, dark=dark, far=far)
+    G["plate"] = G["pvalid"] = None
+    pp = os.path.join(os.path.dirname(mdir), "plate.npy")
+    if plate and cv2 is not None and os.path.exists(pp):
+        G["plate"] = np.load(pp)
+        pv = os.path.join(os.path.dirname(mdir), "plate_valid.npy")
+        G["pvalid"] = np.load(pv) if os.path.exists(pv) else None
+
+
+def build_plate(W, src, mdir, ids):
+    """لوحة الجدار النظيفة: وسيط 90 فريماً حيث لا يغطي المتحدث البكسل. ترجع False إن كانت الكاميرا متحركة."""
+    if cv2 is None:
+        print("ℹ️  القص الدقيق يحتاج opencv (pip3 install opencv-python-headless) — أكمل بالقناع العادي"); return False
+    pp, meta = os.path.join(W, "plate.npy"), os.path.join(W, "plate.json")
+    sig = {"n": len(ids), "src": os.path.basename(src)}
+    if os.path.exists(pp) and os.path.exists(meta) and json.load(open(meta)) == sig:
+        return True
+    pick = [ids[int(k)] for k in np.linspace(0, len(ids) - 1, min(90, len(ids)))]
+    st, ok = [], []
+    for sid in pick:
+        a = np.asarray(Image.open(os.path.join(src, sid + ".jpg")).convert("RGB").resize((FW, FH)), np.float32) / 255
+        mp = os.path.join(mdir, sid + ".png")
+        if not os.path.exists(mp):
+            continue
+        m = np.asarray(Image.open(mp).convert("L").resize((FW, FH)).filter(ImageFilter.MaxFilter(9)), np.float32) / 255
+        st.append(a.astype(np.float16)); ok.append(m < 0.02)
+    if len(st) < 10:
+        return False
+    st = np.stack(st); ok = np.stack(ok); cnt = ok.sum(0)
+    plate = np.zeros(st.shape[1:], np.float32)
+    for c in range(3):
+        v = np.where(ok, st[..., c].astype(np.float32), np.nan)
+        with np.errstate(all="ignore"):
+            import warnings; warnings.simplefilter("ignore")
+            plate[..., c] = np.nan_to_num(np.nanmedian(v, axis=0))
+    valid = cnt >= 3
+    # الكاميرا ثابتة؟ الجدار الظاهر في كل فريم يطابق اللوحة
+    dev = [float(np.abs(st[k].astype(np.float32) - plate)[ok[k] & valid].mean()) for k in range(len(st)) if (ok[k] & valid).sum() > 5000]
+    if not dev or float(np.median(dev)) > 0.03:
+        print("ℹ️  الكاميرا متحركة (%.3f) — لا لوحة جدار، أكمل بالقناع العادي" % (float(np.median(dev)) if dev else -1))
+        for f in (pp, meta):
+            if os.path.exists(f): os.remove(f)
+        return False
+    sm = cv2.resize(np.clip(plate, 0, 1), (FW // 4, FH // 4), interpolation=cv2.INTER_AREA)
+    inv = cv2.resize((~valid).astype(np.uint8), (FW // 4, FH // 4), interpolation=cv2.INTER_NEAREST)
+    inv = cv2.dilate(inv, np.ones((3, 3), np.uint8))
+    fl = cv2.inpaint((sm * 255).astype(np.uint8), inv, 9, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    plate = np.where(valid[..., None], plate, cv2.resize(fl, (FW, FH), interpolation=cv2.INTER_CUBIC))
+    np.save(pp, plate.astype(np.float32)); np.save(os.path.join(W, "plate_valid.npy"), (cnt >= 20).astype(np.float32))
+    json.dump(sig, open(meta, "w"))
+    print("🧱 لوحة الجدار جاهزة (الكاميرا ثابتة، انحراف %.3f): قص دقيق للحواف" % float(np.median(dev)))
+    return True
+
+
+def refine(a, m, B):
+    """قص دقيق بلوحة الجدار: الشفافية في شريط الحافة من إسقاط (الفريم − الجدار) على (لون الجسم − الجدار)،
+    ولون المتحدث الحقيقي عند الحافة F = B + (I−B)/α، وخنق بكسل يزيل خط الشحذ، وفجوات الجدار تُزال حيث رُئي الجدار كثيراً."""
+    hard = (m > 0.5).astype(np.uint8)
+    fg = cv2.erode(hard, np.ones((19, 19), np.uint8)).astype(np.float32)
+    bgs = cv2.erode(1 - hard, np.ones((13, 13), np.uint8)).astype(np.float32)
+    unk = (1 - fg) * (1 - bgs)
+    D = a - B
+    num = cv2.blur(a * fg[..., None], (41, 41)); den = cv2.blur(fg, (41, 41))
+    F = num / np.maximum(den, 1e-4)[..., None]
+    FB = F - B; nn = (FB * FB).sum(-1)
+    ap = np.clip((D * FB).sum(-1) / np.maximum(nn, 1e-4), 0, 1)
+    dn = np.sqrt((D * D).sum(-1))
+    ad = np.clip((dn - 0.035) / 0.09, 0, 1)
+    al = np.where(nn > 0.012, ap, ad)
+    al = np.clip((al - 0.18) / 0.72, 0, 1)
+    al = fg + unk * al
+    if G.get("pvalid") is not None:
+        la = a.mean(-1); lb = B.mean(-1); sat = a.max(-1) - a.min(-1)
+        wallish = np.clip((dn - 0.04) / 0.05, 0, 1)
+        cond = (G["pvalid"] > 0.5) & (fg < 0.5) & (la > lb - 0.04) & (sat < 0.12)
+        al = np.where(cond, np.minimum(al, wallish), al)
+    al = cv2.erode(al, np.ones((3, 3), np.uint8))
+    al = cv2.GaussianBlur(al, (0, 0), 1.0)
+    al = np.where(bgs > 0.5, 0, al)
+    Fc = np.clip(B + D / np.maximum(al, 0.2)[..., None], 0, 1)
+    w = np.clip((1 - al) * 1.3, 0, 1)[..., None] * unk[..., None]
+    out = a * (1 - w) + Fc * w
+    num2 = cv2.blur(a * fg[..., None], (15, 15)); den2 = cv2.blur(fg, (15, 15))
+    F2 = num2 / np.maximum(den2, 1e-4)[..., None]
+    ring = np.clip(al - cv2.erode(al, np.ones((7, 7), np.uint8)), 0, 1)[..., None] * (den2 > 0.05)[..., None]
+    out = out * (1 - 0.5 * ring) + F2 * 0.5 * ring
+    return al.astype(np.float32), out.astype(np.float32)
 
 
 def _mask(i):
@@ -174,16 +270,21 @@ def compose(job):
         Image.fromarray((a * 255).astype(np.uint8)).save(dst, quality=93); return
     m = np.median(np.stack(ms), axis=0) if len(ms) == 3 else ms[-1]
     dw = G["dark"]
-    mi = edge_matte(m, 3, 1.3)
+    mi = edge_matte(m, 7, 1.8)
     if dw > 0:                                                          # خلفية داكنة: تضييق أكبر يقصّ الحافة الفاتحة
         mi = Image.blend(mi, edge_matte(m, 7, 1.2), dw)
     m = np.asarray(mi, np.float32)[..., None] / 255
+    if G.get("plate") is not None:                                      # القص الدقيق بلوحة الجدار
+        mr = np.median(np.stack(ms), axis=0) if len(ms) == 3 else ms[-1]
+        al, a = refine(a, mr, G["plate"])
+        m = al[..., None]; mi = Image.fromarray((al * 255).astype(np.uint8))
 
     # 4) الخلفية تتحرك أبطأ وتكبر أقل (parallax) + انجراف بطيء
     bg = G["bg"]; BH, BW, _ = bg.shape
     z = 1 + (fscale - 1) * (0.25 + 0.15 * d)
-    cw, ch = BW / 1.25 / z, BH / 1.25 / z
-    amp = 18 + 40 * d
+    mg = 1.06 if G.get("far") else 1.25                               # --far: الغرفة كاملة بعناصرها بدل تكبيرها
+    cw, ch = BW / mg / z, BH / mg / z
+    amp = (8 + 16 * d) if G.get("far") else (18 + 40 * d)
     cx = BW / 2 + amp * math.sin(t * 2 * math.pi / 23.0)
     cy = BH / 2 + amp * 0.45 * math.sin(t * 2 * math.pi / 31.0 + 1.3)
     x0 = max(0, min(BW - cw, cx - cw / 2)); y0 = max(0, min(BH - ch, cy - ch / 2))
@@ -201,10 +302,19 @@ def compose(job):
     # 5) لون إضاءة المكان على المتحدث + التفاف ضوء الخلفية على أطرافه
     amb = G["amb"]; tint = amb / max(float(amb.mean()), 1e-3)
     p = a * (1 + (tint - 1) * (0.06 + 0.06 * d))
+    if G.get("plate") is None:                                          # بلا لوحة: لون الحافة من داخل الجسم (يزيل لون الجدار القديم)
+        mraw = m[..., 0]
+        inner = np.asarray(Image.fromarray((mraw * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(19)).filter(ImageFilter.GaussianBlur(2)), np.float32) / 255
+        band = np.clip(mraw - inner, 0, 1)[..., None]
+        wsum = np.asarray(Image.fromarray((inner * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), np.float32) / 255
+        num = np.stack([np.asarray(Image.fromarray(np.clip(p[..., c] * inner * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), np.float32) / 255 for c in range(3)], -1)
+        fgc = np.clip(num / np.maximum(wsum[..., None], 1e-3), 0, 1)
+        p = p * (1 - band * 0.95) + fgc * band * 0.95
+        p = p * (1 - 0.12 * band)
     inv = Image.fromarray(((1 - m[..., 0]) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(10))
     wrap = (np.asarray(inv, np.float32) / 255)[..., None] * m
     bl = np.asarray(bgi.filter(ImageFilter.GaussianBlur(14)), np.float32) / 255
-    k = (0.35 + 0.25 * d) * (1 - dw) + 0.12 * dw                        # أمام الداكن يكاد لا يوجد ضوء يلتفّ
+    k = (0.12 + 0.06 * d) * (1 - dw) + 0.12 * dw                        # أمام الداكن يكاد لا يوجد ضوء يلتفّ
     p = p * (1 - wrap * k) + (1 - (1 - p) * (1 - bl)) * (wrap * k)      # screen ناعم على الأطراف
     if dw > 0:                                                          # تعتيم حلقة الحافة حتى تختفي الهالة
         inner = np.asarray(edge_matte(np.asarray(mi, np.float32) / 255, 9, 2.5), np.float32)[..., None] / 255
@@ -236,15 +346,17 @@ def run(W, a, mode):
     if dark > 0:
         print("🌒 خلفية داكنة: أعالج هالة الحواف (%.2f)" % dark)
     sc = face_scales(mdir, ids)
+    far = "--far" in a
+    plate = "--no-plate" not in a and build_plate(W, src, mdir, ["%05d" % int(x) for x in ids])
     if mode == "preview":
-        skip = {k + 1 for k, x in enumerate(a) if x.startswith("--")}      # قيم الخيارات ليست ثوانيَ معاينة
+        skip = {k + 1 for k, x in enumerate(a) if x.startswith("--") and x not in ("--far", "--no-plate")}   # قيم الخيارات ليست ثوانيَ معاينة
         ts = [float(x) for k, x in enumerate(a) if k not in skip and x.replace(".", "", 1).isdigit()] or [len(ids) / 30 * f for f in (0.1, 0.4, 0.7, 0.95)]
         out_dir = os.path.join(W, "bgprev"); os.makedirs(out_dir, exist_ok=True)
         jobs = []
         for t in ts:
             i = max(1, min(len(ids), int(t * 30) + 1))
             jobs.append((i, t, sc.get("%05d" % i, 1.0), os.path.join(out_dir, "%s_%05d.jpg" % (os.path.basename(spec).split(".")[0], i))))
-        _init(bg, amb, depth, src, mdir, out_dir, len(ids), dark)
+        _init(bg, amb, depth, src, mdir, out_dir, len(ids), dark, far, plate)
         for j in jobs:
             compose(j)
         tiles = []
@@ -275,13 +387,13 @@ def run(W, a, mode):
             shutil.copyfile(os.path.join(orig, sid + ".jpg"), dst); copied += 1
     print("🏢 أركّب الخلفية «%s» على %d فريم (عمق %.1f)…" % (spec, len(jobs), depth), flush=True)
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1), initializer=_init,
-                             initargs=(bg, amb, depth, orig, mdir, None, len(ids), dark)) as ex:
+                             initargs=(bg, amb, depth, orig, mdir, None, len(ids), dark, far, plate)) as ex:
         for n, _ in enumerate(ex.map(compose, jobs, chunksize=8), 1):
             if n % 150 == 0:
                 print("  %d/%d" % (n, len(jobs)), flush=True)
     st = os.path.join(W, "theme.json")
     th = json.load(open(st)) if os.path.exists(st) else {}
-    th["officeBg"] = {"bg": spec, "depth": depth, "darkEdge": round(dark, 2), "from": t0, "to": None if t1 >= 1e9 else t1}
+    th["officeBg"] = {"bg": spec, "depth": depth, "darkEdge": round(dark, 2), "far": far, "plate": bool(plate), "from": t0, "to": None if t1 >= 1e9 else t1}
     json.dump(th, open(st, "w"), ensure_ascii=False, indent=1)
     print("✅ vfr جاهز بالخلفية الجديدة (الأصل في vfr_orig). الآن: 04_render_frames.js <work> all --force")
     return 0
