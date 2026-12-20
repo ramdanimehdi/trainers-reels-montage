@@ -19,6 +19,8 @@
    الانتقال tr: soft (الافتراضي) · cut · whip · iris · blinds · slices · clock · flash · dip · glitch · softwipe · zoomwipe.
    رسم اليد: marks:[…] على أي مشهد (دائرة · خط تحت · سهم · صح · خطأ · إطار) ترتسم مع الكلام وترتجف قليلاً كقلم حقيقي،
              وSTYLE.capMark = 'circle' | 'underline' يرسم الكلمة الساخنة في الكابشن بقلم بدل الشريحة.
+   مشاهد خاصة بالريل (2.28): SCENE('اسم', {draw, sfx, label}) في <work>/scenes.js + عدّة kitCard · kitChip · kitPerson · kitAd · kitArrow · kitSpin · kitBubble · kitCount · kitBar
+               — الستايل نقطة بداية: references/custom-scenes.md.
    الدليل: references/ad2-style.md.
    التوقيت من الكلام: كل حقل at/until/from أو ينتهي بـAt هو كلمة من الكابشن: 'كلمة' · 'كلمة+' (نهايتها) · ['كلمة', بعد-كلمة-أخرى] · أو رقم بالثواني.
    الاستعمال: python3 scripts/audio-reel/ad2_build.py <work>  ثم  node scripts/audio-reel/ad2_render.js <work> preview 0 5 10 …
@@ -164,6 +166,7 @@ function TL(){if(_TL)return _TL;var S=STYLE.scenes,L={sc:[]},prev=-1;
     if(r.a<prev)console.log('⚠ ترتيب المشاهد: «'+(s.from)+'» يسبق المشهد السابق');prev=r.a;
     if(s.type==='shot'||(s.type==='steps')){var ks=function(k){return k.map(function(q){return [Q(q[0]),q[1],q[2],q[3]]})};
       if(s.kf)r.kf=ks(s.kf);(r.steps||[]).forEach(function(st,j){if(st.art&&s.steps[j].art.kf)st.art.kf=ks(s.steps[j].art.kf);});}
+    if(!DRAW[s.type])console.log('⚠ نوع مشهد غير معرّف: «'+s.type+'» — عرّفه بـSCENE() في scenes.js');
     L.sc.push(r);});
   L.sc.forEach(function(r,i){r.b=i+1<L.sc.length?L.sc[i+1].a:TOTAL;});
   /* autoPunch: قفزة زوم عند بداية كل جملة (بطاقة كابشن) داخل مشهد الوجه، كقطعات المؤسس الذي يحكي للكاميرا. رقم = أقل فاصل بالثواني (الافتراضي 2.2) */
@@ -732,6 +735,44 @@ function dEndcard(t,S){var a=D(S.at,S.a+0.05),y=S.y||820,big=S.text||'اضغط',
   chevrons(t,y+330,a+0.7,S.chevColor||'#fff');}
 var DRAW={wave:dWave,pack:dPack,level:dLevel,eq:dEq,burst:dBurst,ring:dRing,doc:dDoc,glass:dGlass,meter:dMeter,phones:dPhones,pills:dPills,comment:dComment,endcard:dEndcard,board:dBoard,phone:dPhone,pinned:dPinned,chase:dChase,attract:dAttract,diagram:dDiagram,face:dFace,switch:dSwitch,cards:dCards,hub:dHub,steps:dSteps,tools:dTools,shot:dShot,profile:dProfile,notifs:dNotifs,checklist:dChecklist,number:dNumber,button:dButton};
 
+/* ══════ مشاهد خاصة بالريل (2.28): الستايل نقطة بداية، والمشهد يُخترع للفكرة ══════
+   في <work>/scenes.js (يضمّه a05_build.py بعد body.js تلقائياً) أو في آخر body.js:
+     SCENE('mirror', { label: 'المرآة', draw: function(t,S){ … }, sfx: function(S,P){ P(S.meAt,'pop') } });
+   ثم في STYLE.scenes: { type: 'mirror', from: 'كلمة', meAt: 'أنا', head: {…} }.
+   - draw(t,S): ارسم في إحداثيات الكادر 1080×1920. S.a بداية المشهد وS.b نهايته، وكل حقل at/until/from أو ينتهي بـAt صار ثانية (أو null).
+   - في الشاشة المقسومة والاستوديو يُرسم المشهد بحجمه في المنطقة العليا (y 400–1180 تقريباً)، و native:false يصغّره كبقية مشاهد المحرك.
+   - sfx(S,P): المؤثرات. P(ثانية, 'pop'|'tap'|'tick'|'thud'|'whoosh'|'coin'|'ding', الأولوية 0|1|2) · bg: خلفية المشهد إن لم يكن STYLE.look.
+   - عدّة الرسم kit* أدناه، ودوال المحرك: T F TW fitF rr sh nsh pill ic enter popA pr eo back lerp cl mix rgba، والألوان ACC NAV GRY RED GRN PAP. */
+var SCN={};
+window.SCENE=function(name,def){if(typeof def==='function')def={draw:def};SCN[name]=def;DRAW[name]=def.draw;
+  if(def.native!==false)NATIVE[name]=1;TYPEAR[name]=def.label||name;if(def.bg)DEFBG[name]=def.bg;_TL=null;TBL=null;};
+
+/* ══════ عدّة الرسم المشتركة (2.28): قطع صغيرة تُبنى منها المشاهد الجديدة ══════ */
+/* بطاقة بيضاء بظل */
+function kitCard(x,y,w,h,r,fill){r=D(r,30);X.save();sh(40,16,.16);X.fillStyle=fill||'#fff';rr(x,y,w,h,r);X.fill();nsh();X.restore();X.save();X.strokeStyle='rgba(0,0,0,.06)';X.lineWidth=2;rr(x,y,w,h,r);X.stroke();X.restore();}
+/* شريحة نص صغيرة (on = بلون الهوية) — تعيد عرضها */
+function kitChip(cx,cy,txt,on,col,px){var f=F(px||36,800),w=TW(txt,f)+56,h=(px||36)*1.78;X.fillStyle=col||(on?ACC:'#EEF0F4');rr(cx-w/2,cy-h/2,w,h,h/2);X.fill();T(txt,cx,cy+2,f,on||col?'#fff':NAV);return w;}
+/* شخص رمزي (رأس وكتفان) — s مقياس (1 ≈ 76 بكسل عرضاً) */
+function kitPerson(x,y,s,col){X.save();X.translate(x,y);X.scale(s,s);X.fillStyle=col||NAV;X.beginPath();X.arc(0,-34,22,0,6.2832);X.fill();X.beginPath();X.moveTo(-38,30);X.quadraticCurveTo(-38,-6,0,-6);X.quadraticCurveTo(38,-6,38,30);X.closePath();X.fill();X.restore();}
+/* إعلان أو منشور مصغّر: صورة بشخص، وسطر عنوان (hl = بلون الهوية) */
+function kitAd(x,y,w,h,title,hl){X.save();sh(20,8,.14);X.fillStyle='#fff';rr(x,y,w,h,16);X.fill();nsh();X.restore();
+  X.save();rr(x,y,w,h,16);X.clip();var g=X.createLinearGradient(0,y,0,y+h*0.62);g.addColorStop(0,mix(NAV,'#fff',0.25));g.addColorStop(1,NAV);X.fillStyle=g;X.fillRect(x,y,w,h*0.62);X.restore();
+  kitPerson(x+w/2,y+h*0.47,w/150,'rgba(255,255,255,.85)');
+  X.fillStyle=hl?ACC:'#E3E6EC';rr(x+10,y+h*0.68,w-20,h*0.13,8);X.fill();if(title)T(title,x+w/2,y+h*0.745,fitF(title,Math.round(w*0.12),w-30,800),hl?'#fff':NAV);
+  X.fillStyle='#E3E6EC';rr(x+w*0.3,y+h*0.86,w*0.6,h*0.06,6);X.fill();}
+/* سهم يرتسم من (x1,y1) إلى (x2,y2) بنسبة k من 0 إلى 1 */
+function kitArrow(x1,y1,x2,y2,k,col,lw){if(k<=0)return;k=cl(k,0,1);var x=lerp(x1,x2,k),y=lerp(y1,y2,k),a=Math.atan2(y2-y1,x2-x1);col=col||ACC;X.save();X.strokeStyle=col;X.lineWidth=lw||6;X.lineCap='round';X.beginPath();X.moveTo(x1,y1);X.lineTo(x,y);X.stroke();
+  X.fillStyle=col;X.translate(x,y);X.rotate(a);X.beginPath();X.moveTo(6,0);X.lineTo(-18,-13);X.lineTo(-18,13);X.closePath();X.fill();X.restore();}
+/* دائرة انتظار تدور */
+function kitSpin(cx,cy,r,t,col){var st=Math.floor(t*12)%12;X.save();X.translate(cx,cy);for(var i=0;i<12;i++){X.save();X.rotate(i*Math.PI/6);X.fillStyle=rgba(col||NAV,((i-st+12)%12)/12*0.85+0.1);rr(-r*0.11,-r,r*0.22,r*0.45,r*0.11);X.fill();X.restore();}X.restore();}
+/* فقاعة كلام (left = الذيل يساراً) */
+function kitBubble(cx,cy,txt,left,tn,px){var c=tone(tn||'white'),f=fitF(txt,px||38,760,800),w=TW(txt,f)+64,h=(px||38)*2;X.save();sh(24,10,.16);X.fillStyle=c[0];rr(cx-w/2,cy-h/2,w,h,h*0.42);X.fill();
+  X.beginPath();var bx=left?cx-w/2+46:cx+w/2-46;X.moveTo(bx-14,cy+h/2-4);X.lineTo(bx+(left?-22:22),cy+h/2+26);X.lineTo(bx+14,cy+h/2-4);X.closePath();X.fill();nsh();X.restore();T(txt,cx,cy+2,f,c[1]);}
+/* عدّاد رقم يصعد من a إلى b بين ثانيتين */
+function kitCount(t,t0,t1,a,b,cx,cy,px,col,suffix){var k=eo(pr(t,t0,t1));if(t<t0)return;T(Math.round(lerp(a,b,k)).toLocaleString('en-US')+(suffix||''),cx,cy,F(px||120,900),col||NAV,'center','ltr');}
+/* شريط يمتلئ */
+function kitBar(x,y,w,h,k,col,bg){X.fillStyle=bg||'#E3E6EC';rr(x,y,w,h,h/2);X.fill();if(k>0){X.fillStyle=col||ACC;rr(x,y,Math.max(h,w*cl(k,0,1)),h,h/2);X.fill();}}
+
 /* ══════ المؤثرات (30 في الدقيقة كحد أعلى) ══════ */
 window.sfxEvents=function(){var L=TL(),E=[],P=function(t,ty,low){if(t!==null&&t!==undefined)E.push({t:+Math.max(0,t).toFixed(3),ty:ty,low:low||0})};
   camKeys().forEach(function(k){if(k.whip)P(k.at,'whoosh',1)});
@@ -764,7 +805,8 @@ window.sfxEvents=function(){var L=TL(),E=[],P=function(t,ty,low){if(t!==null&&t!
     if(ty==='comment')P(S.typeAt,'pop',1);
     (S.marks||[]).forEach(function(m){P(m.at,'tap',2)});
     if(ty==='button'&&S.tapAt!==null&&S.tapAt!==undefined){P(S.tapAt,'tap');P(S.tapAt+0.1,'ding',1);}
-    if(ty==='profile'&&S.flag)P(S.flag.at,'thud',1);});
+    if(ty==='profile'&&S.flag)P(S.flag.at,'thud',1);
+    if(SCN[ty]&&SCN[ty].sfx)SCN[ty].sfx(S,P);});
   P(0.03,'thud');
   var max=Math.floor(TOTAL/2);[2,1].forEach(function(lv){for(var i=E.length-1;i>=0&&E.length>max;i--)if(E[i].low===lv)E.splice(i,1)});
   return E.sort(function(a,b){return a.t-b.t}).map(function(e){return {t:e.t,ty:e.ty}})};

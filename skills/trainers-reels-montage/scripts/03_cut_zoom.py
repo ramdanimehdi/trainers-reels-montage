@@ -14,6 +14,11 @@ ANCH=max(0.0,min(1.0,float(THEME.get("faceAnchor",0.30))))
 p=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries",
    "stream=width,height","-of","csv=p=0:s=x",SRC],capture_output=True,text=True).stdout.strip()
 SW,SH=[int(x) for x in p.split("x")[:2]]
+_rot=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries",
+   "stream_side_data=rotation:stream_tags=rotate","-of","csv=p=0",SRC],capture_output=True,text=True).stdout
+try: _rot=abs(int(float([t for t in _rot.replace(","," ").split() if t.strip()][0])))%180
+except Exception: _rot=0
+if _rot==90: SW,SH=SH,SW   # 2.28: فيديو الجوال الطولي المخزّن أفقياً بعلامة تدوير (آيفون): ffmpeg يدوّره تلقائياً، فالأبعاد تُبدَّل وإلا قُصّ شريطاً
 def _hdr_to_sdr(src):
     """حوّل HLG/PQ قبل القص؛ لا تكتفِ بتغيير وسم اللون."""
     try:

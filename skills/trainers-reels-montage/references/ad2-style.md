@@ -212,3 +212,6 @@ node $A/ad2_render.js work/r1 all --vfr work/r1/lfr      # (و--clean كذلك)
 - `head:{text, hl, red, small}` عنوان بعلامة (أو `STYLE.headStyle:'box'`)، و`tag` شارة مؤثر صوتي فوقه يُسمع عند بداية المشهد.
 - أنواع جديدة: `wave` · `pack` · `level` · `eq` · `burst` · `ring`. والكابشن العادي في انقسام فاتح يصير داكناً.
 - الإعداد الجاهز: `ad2_style.py studio <work>`. الدليل `references/studio-style.md`. الإعدادات القديمة لا تتغير (founder وsplit والمثال الافتراضي فُحصت فريماً فريماً: فرق 0).
+
+## مشاهد تُخترع لهذا الريل (2.28)
+مشاهد هذا الدليل أمثلة ونقطة بداية، لا ترتيب إلزامي. حين لا يشرح مشهدٌ جاهز فكرةً ما، اخترع لها مشهداً في `<work>/scenes.js` بـ`SCENE(...)` وعدّة الرسم `kit*`، ويعمل داخل هذا الستايل بشكله نفسه. الدليل: `references/custom-scenes.md`، والمثال: `templates/scenes.example.js`.

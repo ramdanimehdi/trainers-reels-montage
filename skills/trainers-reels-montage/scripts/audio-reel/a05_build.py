@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """الخطوة 5: تجميع compose.html (صفحة الرسم) لمشروع موشن.
 python3 a05_build.py <work>
-يقرأ:  <work>/body.js (مشاهدك — ابدأ من templates/motion-body.example.js) · <work>/theme.json {font, bg, ink, acc, …}
+يقرأ:  <work>/body.js (مشاهدك — ابدأ من templates/motion-body.example.js) و<work>/scenes.js إن وُجد (مشاهد خاصة بالريل، 2.28) · <work>/theme.json {font, bg, ink, acc, …}
 يضمّن داخل سكربت واحد: motion/fxbridge.js + motion/moves.js + body.js (مع templates/wordat.js مكان /*@@WORDAT@@*/).
 الخطوط: woff2 بأسماء fontsource «<font>-<arabic|latin>-<400|700|800|900>-normal.woff2» من <work>/fonts أو مجلد fonts/ في الحزمة (Cairo).
 ⚠ لا تكتب وسم إغلاق السكربت داخل أي تعليق أو نص في body.js.
@@ -30,6 +30,10 @@ head = ('<!doctype html><html><head><meta charset="utf-8"><style>' + ff + 'html,
         '<body><canvas id="c" width="1080" height="1920"></canvas>\n')
 pre = 'window.FXFONT=%s;window.THEME=%s;\n' % (json.dumps(FONT), json.dumps(dict(th, palette=pal), ensure_ascii=False))
 body = open(os.path.join(W, 'body.js'), encoding='utf-8').read().replace('/*@@WORDAT@@*/', open(os.path.join(ROOT, 'templates', 'wordat.js'), encoding='utf-8').read())
+sc = os.path.join(W, 'scenes.js')   # 2.28: مشاهد خاصة بهذا الريل (SCENE(...)) تُضمّ بعد body.js
+if os.path.exists(sc):
+    body += '\n/* ══════ scenes.js ══════ */\n' + open(sc, encoding='utf-8').read()
+    print('✓ مشاهد خاصة: scenes.js')
 lib = open(os.path.join(ROOT, 'motion', 'fxbridge.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ROOT, 'motion', 'moves.js'), encoding='utf-8').read()
 if 'SURFTEXT' in body:
     lib += '\n' + open(os.path.join(ROOT, 'templates', 'surface-text.js'), encoding='utf-8').read()

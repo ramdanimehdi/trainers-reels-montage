@@ -226,14 +226,18 @@ def refine(a, m, B):
     ap = np.clip((D * FB).sum(-1) / np.maximum(nn, 1e-4), 0, 1)
     dn = np.sqrt((D * D).sum(-1))
     ad = np.clip((dn - 0.035) / 0.09, 0, 1)
-    al = np.where(nn > 0.012, ap, ad)
-    al = np.clip((al - 0.18) / 0.72, 0, 1)
+    # 2.28: حيث لون الجسم المحلي قريب من الجدار (قميص فاتح أمام حيط فاتح) لا يُعتمد الإسقاط وحده،
+    # فنأخذ الأكبر من المسافة عن الجدار وقناع Vision المضيَّق؛ وإلا قُرئ القميص جداراً وأُكلت حافة الكتف.
+    mt = np.clip((cv2.GaussianBlur(m, (0, 0), 1.5) - 0.35) / 0.4, 0, 1)
+    al = np.where(nn > 0.012, np.maximum(ap, ad), np.maximum(mt, ad))
+    al = np.where(nn > 0.012, np.clip((al - 0.18) / 0.72, 0, 1), al)
     al = fg + unk * al
     if G.get("pvalid") is not None:
         la = a.mean(-1); lb = B.mean(-1); sat = a.max(-1) - a.min(-1)
         wallish = np.clip((dn - 0.04) / 0.05, 0, 1)
-        cond = (G["pvalid"] > 0.5) & (fg < 0.5) & (la > lb - 0.04) & (sat < 0.12)
+        cond = (G["pvalid"] > 0.5) & (fg < 0.5) & (la > lb - 0.04) & (sat < 0.12) & (F.mean(-1) < lb - 0.15)  # 2.28: فجوات الجدار في الشعر فقط (الجسم المحلي أغمق من الجدار)
         al = np.where(cond, np.minimum(al, wallish), al)
+    al = np.where(hard > 0, np.maximum(al, cv2.morphologyEx(al, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))), al)  # 2.28: سدّ الثقوب الصغيرة داخل الجسم
     al = cv2.erode(al, np.ones((3, 3), np.uint8))
     al = cv2.GaussianBlur(al, (0, 0), 1.0)
     al = np.where(bgs > 0.5, 0, al)

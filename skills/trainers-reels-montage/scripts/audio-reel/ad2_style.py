@@ -4,7 +4,8 @@
   python3 ad2_style.py <name|path.js> <work> [--force]
   python3 ad2_style.py --list
 الإعداد ملف فيه كائن STYLE فقط. المحرك يُؤخذ من templates/motion-body.ad2.js كما هو، فأي تحديث للمحرك يصل للإعدادات كلها.
-لا يكتب فوق body.js موجود إلا مع --force (ويحفظ القديم body.prev.js)."""
+لا يكتب فوق body.js موجود إلا مع --force (ويحفظ القديم body.prev.js).
+الستايل نقطة بداية (2.28): المشاهد المخترعة لهذا الريل تُكتب في <work>/scenes.js بـSCENE(...) — references/custom-scenes.md."""
 import sys, os, re, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
