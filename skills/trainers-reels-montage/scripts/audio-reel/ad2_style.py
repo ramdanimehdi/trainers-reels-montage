@@ -3,7 +3,7 @@
 """ركّب إعداداً جاهزاً (templates/ad2-styles/<name>.js) فوق محرّك ad2 واكتبه <work>/body.js.
   python3 ad2_style.py <name|path.js> <work> [--force]
   python3 ad2_style.py --list
-الإعداد ملف فيه كائن STYLE فقط. المحرك يُؤخذ من templates/motion-body.ad2.js كما هو، فأي تحديث للمحرك يصل للإعدادات كلها.
+الإعداد ملف فيه كائن STYLE، وبعده اختيارياً مشاهده الخاصة بـSCENE(...) فتُضاف بعد المحرك (2.30). المحرك يُؤخذ من templates/motion-body.ad2.js كما هو، فأي تحديث للمحرك يصل للإعدادات كلها.
 لا يكتب فوق body.js موجود إلا مع --force (ويحفظ القديم body.prev.js).
 الستايل نقطة بداية (2.28): المشاهد المخترعة لهذا الريل تُكتب في <work>/scenes.js بـSCENE(...) — references/custom-scenes.md."""
 import sys, os, re, shutil
@@ -29,6 +29,8 @@ if not m: sys.exit('⚠ الإعداد لا يحوي «var STYLE = {…};» في
 i, j = eng.index('var STYLE = {'), eng.index('/* ══════ المحرك')
 intro = pre[:m.start()].strip()
 out = eng[:i] + (intro + '\n' if intro else '') + m.group(0) + '\n\n' + eng[j:]
+tail = pre[m.end():].strip()   # 2.30: مشاهد الإعداد (SCENE…) بعد STYLE تُضاف بعد المحرك
+if tail: out = out.rstrip() + '\n\n' + tail + '\n'
 os.makedirs(work, exist_ok=True)
 dst = os.path.join(work, 'body.js')
 if os.path.exists(dst):

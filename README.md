@@ -4,6 +4,18 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.30: ستايل «الشاشة المقسومة الحيّة» — [الدليل](skills/trainers-reels-montage/references/split2-style.md)
+
+![ستايل الشاشة المقسومة الحيّة — مثال وهمي](docs/gallery/split2-style.jpg)
+
+| قل هذه الجملة | ما يحدث |
+|---|---|
+| «استعمل ستايل الشاشة المقسومة الحيّة» | الشرح في الأعلى وأنت في نافذة عريضة تحته، ورأسك يبرز فوق حافتها. خلفية داكنة بشبكة أو فاتحة، وعنوان بكلمة في صندوق بلون هويتك، وكلمة واحدة بينكما |
+| «منحنى متوهّج» · «إطار يتفرّع» · «عدّاد» · «ورقتان» · «أسلاك» · «دائرة تركيز» · «ملاحظات بخط اليد» | سبعة مشاهد جديدة: `arc` · `branch` · `gauge` · `versus` · `wires` · `spot` · `notes`، وأدواتها متاحة لمشاهدك المخترعة في `scenes.js` |
+
+- **مشاهد الإعداد:** ملف الإعداد في `templates/ad2-styles/` صار يحمل مشاهده الخاصة بعد `STYLE`، و`ad2_style.py` يضيفها بعد المحرك.
+- الإعدادات القديمة مطابقة لما كانت (فرق 0).
+
 ## الجديد في 2.29: منهجية كتابة الريلز الموحّدة مع رحلة الخبير
 
 - وكيل الكتابة اسمه `reels-script`، ويستخدم [نسخة مطابقة من المنهجية العامة](skills/trainers-reels-montage/references/reels-script/methodology.md) الموجودة في [رحلة الخبير](https://github.com/ramdanimehdi/expert-journey-skills/tree/main/skills/reels-script). الهوك 0–3 ثوانٍ، الجسر 3–8، إعادة جذب، DISCOVER/TRUST/AUTHORITY/OFFER، تقييم 100، Trial A/B.
@@ -144,6 +156,7 @@
 
 | | |
 |---|---|
+| **الشاشة المقسومة الحيّة** ![](docs/gallery/split2-style.jpg) | |
 | **مشاهد تُخترع لكل ريل** ![](docs/gallery/custom-scenes.jpg) | **الكرسي الأبيض** ![](docs/gallery/stage-style.jpg) |
 | **ستايلات الإضاءة** ![](docs/gallery/light-styles.jpg) | |
 | **تصحيح الألوان والمطابقة** ![](docs/gallery/color-fix.jpg) | |

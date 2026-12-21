@@ -207,6 +207,7 @@ node $A/ad2_render.js work/r1 all --vfr work/r1/lfr      # (و--clean كذلك)
 - `split:true` على أي مشهد غير الوجه (أو `STYLE.splitAll:true`) يقسم الكادر: الرسم في الأعلى، والمتحدث في نافذة مستديرة أسفل الكادر، والكابشن بينهما (`split.capY`). مشاهد ad2 العادية تُصغَّر داخل المنطقة العليا (`split.scale`).
 - `head:{text, em, rest}` عنوان المشهد المقسوم. وأنواع جديدة ترسم داخل الانقسام: `doc` · `glass` · `meter` · `phones` · `pills` · `comment`. والخلفية `bg:'grid'` رمادي فاتح بشبكة.
 - الإعداد الجاهز: `ad2_style.py split <work>`. الدليل `references/split-style.md`. الإعدادات القديمة لا تتغير (فُحصت فريماً فريماً).
+- تطويره (2.30): `ad2_style.py split2 <work>` «الشاشة المقسومة الحيّة»: `look:'night'` · `head.box` · `split.pop` (الرأس يبرز فوق النافذة، يحتاج `face.mask`) · مشاهد `arc` · `branch` · `gauge` · `versus` · `wires` · `spot` · `notes`. الدليل `references/split2-style.md`.
 
 ## إضافات 2.14: الاستوديو
 - `look:'floor'` في STYLE (أو `bg:'floor'` لمشهد) أرضية استوديو فاتحة بمنظور. و`STYLE.look` عموماً خلفية افتراضية لكل المشاهد.
