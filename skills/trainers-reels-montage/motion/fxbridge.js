@@ -252,7 +252,7 @@ function fit(X, str, o = {}) {
   best = Math.floor(best); return { size: best, layout: layout(X, str, { ...o, size: best, maxWidth: o.box.w }) };
 }
 /* typewriter substring that keeps the joining form of the last letter (ZWJ) */
-function typeSub(str, k) { const ch = [...westernDigits(str)], n = Math.round(clamp(k) * ch.length); const s = ch.slice(0, n).join(''); return n < ch.length && n > 0 && DUAL.has(ch[n - 1]) ? s + '‍' : s; }
+function typeSub(str, k) { const ch = [...westernDigits(str)], n = Math.round(clamp(k) * ch.length); const s = ch.slice(0, n).join(''); return n < ch.length && n > 0 && DUAL.has(ch[n - 1]) ? s + '\u200d' : s; }
 /* slot(X, t, [[t0,'نص'],[t1,'نص ثاني'],…], {x,y,size,family,weight,color,align,dur,stagger,maxWidth,instant})
    خانة نص ثابتة المكان: عند كل مفتاح النص القديم يطلع لفوق ويختفي والجديد يطلع من تحت، كلمة كلمة، داخل شريط مقصوص.
    instant: true = أول نص يبين بلا دخول. يرجّع {i, text, k} (k = تقدّم دخول النص الحالي). */

@@ -17,7 +17,7 @@
   wide  = الكاميرا التي فيها شخصان أو أكثر: الافتتاحية، والسكتات، ولقطة كل --wide-every ث
   split = الشخصان جنباً إلى جنب بخط بلون التمييز: حوار سريع، أو بدل الواسعة إن لم توجد
 الكابشن (--captions) بأسلوبنا: أبيض عريض، الكلمة الحالية بلون التمييز، كلمتان ساخنتان بشريحة.
-الصوت من الكاميرا الأعلى (master.m4a)، معايَر ‎-14 LUFS وذروة ≤ ‎-1.5. لا قص سكتات: الحلقة كما قيلت.
+الصوت من الكاميرا الأعلى (master.m4a)، معايَر \u200e-14 LUFS وذروة ≤ \u200e-1.5. لا قص سكتات: الحلقة كما قيلت.
 المخرج: episode-wide.mp4 · episode-wide.srt (مع --captions) · wide/edl.json · sheet-wide.jpg. ماك فقط (Vision)."""
 import importlib.util, json, os, re, shutil, statistics, subprocess, sys
 import numpy as np
@@ -652,7 +652,7 @@ def cmd_render(W, a):
         die("فشلت %d لقطة، أولها %s:\n%s" % (len(failed), failed[0][0], failed[0][1]))
     lst = os.path.join(sd, "list.txt")
     open(lst, "w").write("".join("file '%s'\n" % os.path.join(sd, "%05d.mp4" % i) for i in range(len(segs))))
-    # الصوت: master.m4a (من الكاميرا الأعلى، على خط الحلقة) ← ‎-14 LUFS وذروة ≤ ‎-1.5
+    # الصوت: master.m4a (من الكاميرا الأعلى، على خط الحلقة) ← -14 LUFS وذروة ≤ -1.5
     raw, lev = os.path.join(D, ".a-raw.wav"), os.path.join(D, "a-master.wav")
     run(["ffmpeg", "-v", "error", "-nostdin", "-ss", "%.3f" % t0, "-t", "%.3f" % (t1 - t0), "-i",
          os.path.join(W, "master.m4a"), "-ar", "48000", "-ac", "2", "-y", raw])

@@ -83,7 +83,7 @@ node $E/render.js work/ac preview 0.3 1.6 3.4 5.6 6.9 --safe
 node $E/render.js work/ac all --scale 0.5        # مسودة
 node $E/render.js work/ac all --fresh            # النهائي: renders/video.mp4
 python3 $E/timeline.py work/ac                   # timeline.json (يحتاجه audio.py)
-python3 $E/audio.py work/ac                      # موسيقى مولّدة + مؤثرات → renders/final.mp4 (‎-14 LUFS)
+python3 $E/audio.py work/ac                      # موسيقى مولّدة + مؤثرات → renders/final.mp4 (-14 LUFS)
 ```
 - للمؤثرات اكتب `work/ac/sfx.json` بالثواني، مثل `[{"type":"bank:paper","at":0.35},{"type":"slide","at":2.3},{"type":"shimmer","at":4.75}]`. بلا ملف يوضع مؤثر عند كل انتقال فقط.
 - مع صوت المدرب يشرح: أضف `script.json` و`lines` لكل مشهد، ثم `voice.py` و`timeline.py` كما في `motion-film.md`، واجعل `steps` تظهر مع `ctx.wordTime(...)`.
@@ -103,7 +103,7 @@ python3 $E/audio.py work/ac                      # موسيقى مولّدة + �
 - [ ] الخطوات سطر واحد لكل منها، والعربية متصلة، والأرقام لاتينية داخل الدوائر.
 - [ ] الرسم يكتمل قبل أول خطوة، وكل خطوة تظهر حين يبدأ ما تصفه في الرسم.
 - [ ] لا فريم فارغ: أول فريم فيه هوك الشاشة واللوح.
-- [ ] الصوت ‎-14 LUFS والذروة ≤ ‎-1.5 (`ffmpeg -i renders/final.mp4 -af ebur128=peak=true -f null -`).
+- [ ] الصوت &lrm;-14 LUFS والذروة ≤ &lrm;-1.5 (`ffmpeg -i renders/final.mp4 -af ebur128=peak=true -f null -`).
 - [ ] وسم AI: لا يحتاجه (رسوم واضحة)، إلا مع صوت مولّد.
 
 ## أخطاء شائعة

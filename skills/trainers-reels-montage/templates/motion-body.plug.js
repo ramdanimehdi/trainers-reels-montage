@@ -43,7 +43,7 @@ var W_=1080,H=1920;
   var AR=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-ﻼ]/;
   var NUM=/[$€£]?[0-9٠-٩]+(?:(?:[.,:\/]|\s?[–—-]\s?[$€£]?)[0-9٠-٩]+)*[%٪$]?/g;
   ['fillText','strokeText','measureText'].forEach(function(name){var fn=P[name];P[name]=function(value){var a=[].slice.call(arguments,1),s=String(value),ar=AR.test(s);
-    if(ar&&/[0-9٠-٩]/.test(s))s=s.replace(NUM,'⁦$&⁩');
+    if(ar&&/[0-9٠-٩]/.test(s))s=s.replace(NUM,'\u2066$&\u2069');
     var od=this.direction,oa=this.textAlign,want=ar?'rtl':'ltr';
     if(od!==want){this.direction=want;if(oa==='start'||oa==='end')this.textAlign=(oa==='start')===(od==='rtl')?'right':'left';}
     try{return fn.apply(this,[s].concat(a));}finally{this.direction=od;this.textAlign=oa;}};});})();

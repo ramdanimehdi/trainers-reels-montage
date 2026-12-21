@@ -248,7 +248,7 @@ function stage3D(opts = {}) {
    o: {cols, rows, hero, card:(X,w,h,i,isHero)=>{} يرسم وجه البطاقة 2D, win:{x,y,w,h,r} (افتراضي نافذة الستيج),
        cardH (وحدة عالم، 2), gap, depth, texW, fov, slab:'#hex', edge:'#hex',
        times:{pop:[a,b], fly:[a,b], land:[a,b]} بالثواني المحلية, from:{cam,look,roll}, via:{cam,look,roll}}
-   ‏draw(X, lt) يحرّك كل شيء من lt وحده (حتمي). عند lt ≥ land[1] البطاقة = النافذة بكسل بكسل (tone:'none'). */
+   draw(X, lt) يحرّك كل شيء من lt وحده (حتمي). عند lt ≥ land[1] البطاقة = النافذة بكسل بكسل (tone:'none'). */
 function slideWall(o = {}) {
   const win = o.win || stageWin(S.stage ? (S.stage.introEnd ?? 1e9) : 0) || { x: 0, y: 0, w: S.W, h: S.H, r: 0 };
   const cols = o.cols || 5, rows = o.rows || 4, n = cols * rows, hero = o.hero ?? (Math.floor(rows / 2) * cols + Math.floor(cols / 2));
@@ -459,7 +459,7 @@ function fit(X, str, o = {}) {
   best = Math.floor(best); return { size: best, layout: layout(X, str, { ...o, size: best, maxWidth: o.box.w }) };
 }
 /* typewriter substring that keeps the joining form of the last letter (ZWJ) */
-function typeSub(str, k) { const ch = [...westernDigits(str)], n = Math.round(clamp(k) * ch.length); const s = ch.slice(0, n).join(''); return n < ch.length && n > 0 && DUAL.has(ch[n - 1]) ? s + '‍' : s; }
+function typeSub(str, k) { const ch = [...westernDigits(str)], n = Math.round(clamp(k) * ch.length); const s = ch.slice(0, n).join(''); return n < ch.length && n > 0 && DUAL.has(ch[n - 1]) ? s + '\u200d' : s; }
 /* slot(X, t, [[t0,'نص'],[t1,'نص ثاني'],…], {x,y,size,family,weight,color,align,dur,stagger,maxWidth,instant})
    خانة نص ثابتة المكان: عند كل مفتاح يصعد النص القديم ويختفي ويصعد الجديد من أسفل، كلمة كلمة، داخل شريط مقصوص.
    instant: true = أول نص يظهر بلا دخول. يُرجع {i, text, k} (k = تقدّم دخول النص الحالي). */

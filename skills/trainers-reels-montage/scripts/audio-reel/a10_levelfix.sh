@@ -1,5 +1,5 @@
 #!/bin/bash
-# levelfix.sh in.wav out.wav — ‎-14 LUFS · ذروة حقيقية ≤ ‎-1.5 dBTP (كسب ثم محدّد ×4 بتكرار)
+# levelfix.sh in.wav out.wav — -14 LUFS · ذروة حقيقية ≤ -1.5 dBTP (كسب ثم محدّد ×4 بتكرار)
 m(){ ffmpeg -i "$1" -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | python3 -c "
 import sys,json,re
 s=sys.stdin.read(); d=json.loads(re.findall(r'\{[^{}]*\"input_i\"[^{}]*\}',s,re.S)[-1]); print(d['input_i'],d['input_tp'])"; }

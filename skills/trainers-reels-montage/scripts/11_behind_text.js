@@ -46,7 +46,7 @@ if(!fs.existsSync(W+'vfr')){ console.log('❌ ما فيه مجلد vfr — اس�
 const BIN=W+'bt/personmask';
 fs.mkdirSync(W+'bt/src',{recursive:true}); fs.mkdirSync(W+'bt/mask',{recursive:true}); fs.mkdirSync(W+'bt/person',{recursive:true});
 if(!fs.existsSync(BIN)){
-  try{ cp.execSync('swiftc -O -o '+JSON.stringify(BIN)+' '+JSON.stringify(SC+'personmask.swift'),{stdio:'pipe'}); }
+  try{ cp.execFileSync('swiftc',['-O','-o',BIN,SC+'personmask.swift'],{stdio:'pipe'}); }
   catch(e){ console.log('❌ ما قدرت أبني أداة القصّ — تحتاج أدوات Xcode: xcode-select --install'); process.exit(4); }
 }
 
@@ -73,11 +73,11 @@ cp.execSync(JSON.stringify(BIN)+' '+JSON.stringify(W+'bt/src')+' '+JSON.stringif
 
 /* 4) دمج القناع كشفافية → صورة الشخص وحده (كل مدى على حدة) */
 for(const [f0,f1] of ranges){
-  cp.execSync('ffmpeg -v error -start_number '+f0+' -i '+JSON.stringify(W+'bt/src/%05d.jpg')+
-    ' -start_number '+f0+' -i '+JSON.stringify(W+'bt/mask/%05d.png')+
-    ' -frames:v '+(f1-f0+1)+
-    ' -filter_complex "[1:v]format=gray,scale=1080:1920[a];[0:v][a]alphamerge,format=rgba"'+
-    ' -start_number '+f0+' -y '+JSON.stringify(W+'bt/person/%05d.png'),{stdio:'pipe'});
+  cp.execFileSync('ffmpeg',['-v','error','-start_number',String(f0),'-i',W+'bt/src/%05d.jpg',
+    '-start_number',String(f0),'-i',W+'bt/mask/%05d.png',
+    '-frames:v',String(f1-f0+1),
+    '-filter_complex','[1:v]format=gray,scale=1080:1920[a];[0:v][a]alphamerge,format=rgba',
+    '-start_number',String(f0),'-y',W+'bt/person/%05d.png'],{stdio:'pipe'});
 }
 
 /* 4ب) MATTE=soft: قصّ BiRefNet بحواف شعر ناعمة يستبدل قصّ الماك (أبطأ بكثير: ~13 ث للفريم) — scripts/44_matte.py */

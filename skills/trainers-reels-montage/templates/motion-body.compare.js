@@ -50,7 +50,7 @@ function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.a
 function F(px,w){return (w||900)+' '+Math.round(px)+'px '+FONT}
 /* الأرقام داخل النص العربي تُعزل (LRI/PDI) حتى لا ينقلب ترتيب «3 أيام» أو «25–30» في RTL */
 var _NUM=/[$€£]?[0-9٠-٩]+(?:(?:[.,:\/]|\s?[–—-]\s?[$€£]?)[0-9٠-٩]+)*[%٪$]?/g;
-function bd(s){s=String(s);return (/[؀-ۿ]/.test(s)&&/[0-9٠-٩]/.test(s))?s.replace(_NUM,'⁦$&⁩'):s}
+function bd(s){s=String(s);return (/[؀-ۿ]/.test(s)&&/[0-9٠-٩]/.test(s))?s.replace(_NUM,'\u2066$&\u2069'):s}
 function T(c,s,x,y,f,col,al,dir){c.save();c.font=f;c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.direction=dir||'rtl';c.fillText(bd(s),x,y);c.restore()}
 function TW(s,f){X.save();X.font=f;X.direction='rtl';var w=X.measureText(bd(s)).width;X.restore();return w}
 function fitF(s,px,maxw,wt){while(px>24&&TW(s,F(px,wt))>maxw)px-=2;return F(px,wt)}

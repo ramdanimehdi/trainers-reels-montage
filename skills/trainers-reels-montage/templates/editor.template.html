@@ -352,7 +352,7 @@ function setZoom(z){
     b.classList.toggle('on',+b.dataset.z===ZOOM)});
 }
 /* ⛔ scrollLeft في حاوية rtl: بعض المتصفحات تعطيه سالباً وبعضها موجباً معكوساً.
-   لا تخمّن — اختبره مرّة بكتابة ‎-1 وقراءته. */
+   لا تخمّن — اختبره مرّة بكتابة -1 وقراءته. */
 var RTLNEG=null;
 function rtlNeg(e){
   if(RTLNEG!==null)return RTLNEG;

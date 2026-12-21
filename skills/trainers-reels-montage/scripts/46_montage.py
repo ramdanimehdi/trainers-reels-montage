@@ -13,7 +13,7 @@
                                      [--out <work>/montage.mp4]
 
 الاختيار على الصورة نفسها: وضوح · حركة بمقدار (لا جمود ولا اهتزاز) · إضاءة · لون. أول وآخر 0.3 ث من كل مقطع لا تُستعمل.
-القطع على نبضات الصوت (46b_beats.py)، والصوت ‎-14 LUFS وذروة ≤ ‎-1.5 (audio-reel/a10_levelfix.sh).
+القطع على نبضات الصوت (46b_beats.py)، والصوت \u200e-14 LUFS وذروة ≤ \u200e-1.5 (audio-reel/a10_levelfix.sh).
 هوك الشاشة اختياري: 6 كلمات أو أقل بالفصحى، ظاهر من أول فريم بخط الهوية (theme.json). *كلمة* = بلون التمييز.
 المخرج: montage.mp4 (1080×1920، H.264/AAC، 30 فريم) · montage-report.json · sheet-montage.jpg."""
 import importlib.util, json, math, os, re, shutil, subprocess, sys
@@ -531,7 +531,7 @@ def hook_layer(W, d, text, src_dir):
 
 
 def master_audio(W, d, total):
-    """الصوت: من ملف المستخدم، يبدأ من --music-start، ويخفت آخر ثانية، ثم ‎-14 LUFS وذروة ≤ ‎-1.5."""
+    """الصوت: من ملف المستخدم، يبدأ من --music-start، ويخفت آخر ثانية، ثم \u200e-14 LUFS وذروة ≤ \u200e-1.5."""
     raw, out = os.path.join(W, ".mus-raw.wav"), os.path.join(W, "music-master.wav")
     fo = max(0.0, total - 1.0)
     r = run(["ffmpeg", "-v", "error", "-nostdin", "-ss", "%.3f" % d["music_start"], "-t", "%.3f" % total, "-i",
@@ -647,7 +647,7 @@ def report(W, d, out, hook, hdur):
                                               rep["video"].get("width"), rep["video"].get("height")))
     if I is not None:
         ok = abs(I + 14) <= 1.0 and TP <= -1.5
-        print("🔊 %.1f LUFS · ذروة %.1f dBTP %s" % (I, TP, "✓" if ok else "⚠️ خارج الهدف (‎-14 / ≤ ‎-1.5)"))
+        print("🔊 %.1f LUFS · ذروة %.1f dBTP %s" % (I, TP, "✓" if ok else "⚠️ خارج الهدف (\u200e-14 / ≤ \u200e-1.5)"))
     if os.path.exists(os.path.join(W, "beats.json")) and d.get("music") or d.get("bpm"):
         bp = os.path.join(W, "beats.json")
         beats = json.load(open(bp)) if os.path.exists(bp) else {"beats": []}

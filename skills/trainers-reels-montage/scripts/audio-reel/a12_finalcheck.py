@@ -4,7 +4,7 @@
 يفحص الملف النهائي نفسه لا الخطة:
   الشكل (1080×1920 · 30 ثابتة · h264 · yuv420p · صوت aac) · فكّ الملف كاملاً بلا أخطاء · مزامنة مدة الصوت والصورة
   سواد (≥2 ث وسط الفيديو ❌ · أقصر ⚠️) · تجمّد ≥2.5 ث ⚠️ · ومضة بيضاء/سوداء لإطار واحد ⚠️
-  الصوت: ‎-14±1 LUFS · ذروة ≤ ‎-1.0 dBTP · سكتة >2 ث وسط الكلام ⚠️ · ذيل صامت للنهاية
+  الصوت: \u200e-14±1 LUFS · ذروة ≤ \u200e-1.0 dBTP · سكتة >2 ث وسط الكلام ⚠️ · ذيل صامت للنهاية
   وسوم الألوان bt709 · الحجم (فوق 30 م.ب لا يُكتب في مجلده ⚠️)
   ومع <work>/caps.json: تداخل البطاقات ❌ · بطاقة أقصر من 0.7 ث ⚠️ · آخر بطاقة بعد نهاية الفيديو ❌
   فحص المشاهدة ⚠️ فقط (a16_watch.py): دخول الهوك · أطول ركود بصري (≥4 ث) · ذيل النهاية. يُتخطّى بـ --no-watch
@@ -65,8 +65,8 @@ def main(a):
     mI = re.findall(r"I:\s+(-?[\d.]+) LUFS", p.stderr); mP = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", p.stderr)
     if mI:
         I = float(mI[-1]); P = float(mP[-1]) if mP else 0
-        add("ok" if abs(I + 14) <= 1 else "warn", "loud", f"الجهارة {I:.1f} LUFS (الهدف ‎-14)")
-        add("ok" if P <= -1.0 else "warn", "peak", f"الذروة {P:.1f} dBTP (الحد ‎-1.0)")
+        add("ok" if abs(I + 14) <= 1 else "warn", "loud", f"الجهارة {I:.1f} LUFS (الهدف \u200e-14)")
+        add("ok" if P <= -1.0 else "warn", "peak", f"الذروة {P:.1f} dBTP (الحد \u200e-1.0)")
     for m in re.finditer(r"silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)", p.stderr):
         s, e = map(float, m.groups())
         if s > 0.5 and e < dur - 0.3: add("warn", "silence", f"سكتة {e-s:.1f} ث عند {s:.1f}")
@@ -81,7 +81,7 @@ def main(a):
     # الوجه (2.18): نتيجة a22_face_check.js — لا حرف على الوجه
     if W and os.path.isdir(os.path.join(W, "vfr")) and os.listdir(os.path.join(W, "vfr")):
         fc = os.path.join(W, "facecheck.json")
-        if not os.path.exists(fc): add("warn", "face", "الوجه لم يُفحص — شغّل a22_face_check.js <work> (‎--vfr لمجلد الفريمات الذي رسمت منه)")
+        if not os.path.exists(fc): add("warn", "face", "الوجه لم يُفحص — شغّل a22_face_check.js <work> (\u200e--vfr لمجلد الفريمات الذي رسمت منه)")
         else:
             j = json.load(open(fc, encoding="utf-8")); h = j.get("hits", [])
             if os.path.exists(os.path.join(W, "out")) and os.path.getmtime(fc) < max(os.path.getmtime(os.path.join(W, "out")), os.path.getmtime(os.path.join(W, "compose.html")) if os.path.exists(os.path.join(W, "compose.html")) else 0):

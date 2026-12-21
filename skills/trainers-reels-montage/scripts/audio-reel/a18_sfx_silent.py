@@ -27,7 +27,7 @@ LIB={'pop':pop,'tick':tick,'whoosh':whoosh,'ding':ding}
 for e in json.load(open(os.path.join(W,'sfx.json'))):
     s=LIB[e['ty']](); i=int(e['t']*SR); j=min(N,i+len(s))
     if i<N: out[i:j]+=s[:j-i]
-out=out[:int(TOT*SR)]; pk=float(np.abs(out).max()); out*= db(-6.0)/pk      # ذروة ‎-6 dBFS
+out=out[:int(TOT*SR)]; pk=float(np.abs(out).max()); out*= db(-6.0)/pk      # ذروة -6 dBFS
 st=np.stack([out,out],1)
 w=wave.open(os.path.join(W,'final.wav'),'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st*32767).astype(np.int16).tobytes()); w.close()
-print('✓ final.wav %.1f ث · ذروة ‎-6 dBFS · %d مؤثراً' % (TOT, len(json.load(open(os.path.join(W,'sfx.json'))))))
+print('✓ final.wav %.1f ث · ذروة \u200e-6 dBFS · %d مؤثراً' % (TOT, len(json.load(open(os.path.join(W,'sfx.json'))))))

@@ -27,7 +27,7 @@ function faces(ids) {
     let ok = false;
     if (process.platform === 'darwin') try {
       const exe = path.join(os.homedir(), '.trainers-reels', 'facetrack');
-      if (!fs.existsSync(exe)) { fs.mkdirSync(path.dirname(exe), { recursive: true }); cp.execSync('swiftc -O -o ' + JSON.stringify(exe) + ' ' + JSON.stringify(path.join(__dirname, '..', 'facetrack.swift')), { stdio: 'pipe' }); }
+      if (!fs.existsSync(exe)) { fs.mkdirSync(path.dirname(exe), { recursive: true }); cp.execFileSync('swiftc', ['-O', '-o', exe, path.join(__dirname, '..', 'facetrack.swift')], { stdio: 'pipe' }); }
       cp.execFileSync(exe, [tmp, path.join(tmp, 'o.json')], { stdio: 'pipe', maxBuffer: 1e8 });
       for (const r of JSON.parse(fs.readFileSync(path.join(tmp, 'o.json'), 'utf8'))) if (r.face && r.face.w) F[parseInt(r.f, 10)] = [r.face.x, r.face.y, r.face.w, r.face.h];
       ok = true;

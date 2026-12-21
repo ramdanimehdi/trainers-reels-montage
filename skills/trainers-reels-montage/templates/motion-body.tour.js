@@ -70,7 +70,7 @@ function sh(b,o,a,col){X.shadowColor=col||('rgba(0,0,0,'+a+')');X.shadowBlur=b;X
 function nsh(){X.shadowColor='transparent';X.shadowBlur=0;X.shadowOffsetY=0}
 /* الأرقام داخل النص العربي تُعزل (LRI/PDI) حتى لا ينقلب ترتيبها («3 أيام»، «25–30») */
 var _NUM=/[$€£]?[0-9٠-٩]+(?:(?:[.,:\/]|\s?[–—-]\s?[$€£]?)[0-9٠-٩]+)*[%٪$]?/g;
-function bd(s){s=String(s);return (/[؀-ۿ]/.test(s)&&/[0-9٠-٩]/.test(s))?s.replace(_NUM,'⁦$&⁩'):s}
+function bd(s){s=String(s);return (/[؀-ۿ]/.test(s)&&/[0-9٠-٩]/.test(s))?s.replace(_NUM,'\u2066$&\u2069'):s}
 function T(s,x,y,f,col,al,dir){X.save();X.font=f;X.fillStyle=col;X.textAlign=al||'center';X.textBaseline='middle';X.direction=dir||'rtl';X.fillText(bd(s),x,y);X.restore()}
 function TW(s,f){X.save();X.font=f;X.direction='rtl';var w=X.measureText(bd(s)).width;X.restore();return w}
 function fitF(s,wt,base,maxw){var fs=base;while(fs>26&&TW(s,wt+' '+fs+'px '+FONT)>maxw)fs-=2;return wt+' '+fs+'px '+FONT}

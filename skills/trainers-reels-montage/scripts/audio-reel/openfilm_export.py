@@ -112,8 +112,8 @@ voice, sfx, mix, final = J('voice_cut.wav'), J('sfx.wav'), J('mix.wav'), J('fina
 if os.path.exists(voice) and os.path.exists(sfx) and os.path.exists(mix) and os.path.exists(final):
     (lm, pm), lf = loudness(mix, peak=True), loudness(final)
     g = (lf - lm) if (lm is not None and lf is not None) else 0.0
-    if pm is not None and pm + g > -1.5:   # الريل عليه محدِّد ذروة؛ OpenFilm يمزج بلا محدِّد، فلا نتجاوز ‎-1.5
-        notes.append('خفّضت المسارين %.1f dB حتى لا تتجاوز الذروة ‎-1.5 بلا محدِّد: الصوت أهدأ قليلاً من الريل.' % (pm + g + 1.5))
+    if pm is not None and pm + g > -1.5:   # الريل عليه محدِّد ذروة؛ OpenFilm يمزج بلا محدِّد، فلا نتجاوز -1.5
+        notes.append('خفّضت المسارين %.1f dB حتى لا تتجاوز الذروة \u200e-1.5 بلا محدِّد: الصوت أهدأ قليلاً من الريل.' % (pm + g + 1.5))
         g = -1.5 - pm
     m = re.search(r'--sfx\s+([\d.]+)', ' '.join(A)); sfxv = float(m.group(1)) if m else 0.9
     import math

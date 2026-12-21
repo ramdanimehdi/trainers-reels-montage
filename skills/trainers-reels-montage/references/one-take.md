@@ -68,7 +68,7 @@ node $E/render.js work/ot1 loop
 node $E/render.js work/ot1 all --scale 0.5       # مسودة: renders/video_s0.5.mp4
 node $E/render.js work/ot1 all --fresh           # النهائي: renders/video.mp4
 python3 $E/timeline.py work/ot1                  # يكتب timeline.json (يحتاجه audio.py حتى بلا كلام)
-python3 $E/audio.py work/ot1                     # موسيقى مولّدة + مؤثرات → renders/final.mp4 (‎-14 LUFS)
+python3 $E/audio.py work/ot1                     # موسيقى مولّدة + مؤثرات → renders/final.mp4 (-14 LUFS)
 ```
 - بلا `sfx.json` يضع `audio.py` مؤثراً عند كل انتقال بين المشاهد فقط. والونشوت مشهد واحد، فاكتب `work/ot1/sfx.json` لكل زوم ونقرة بالثواني، مثل:
   `[{"type":"bank:tick","at":0.95},{"type":"whoosh","at":1.5},{"type":"bank:pop","at":4.45},{"type":"whoosh","at":10.0}]`
@@ -91,7 +91,7 @@ python3 $E/audio.py work/ot1                     # موسيقى مولّدة + �
 - [ ] العربية متصلة وصحيحة الاتجاه داخل البطاقات والحقول، ومؤشر الكتابة في جهة البداية الصحيحة.
 - [ ] لا فريم فارغ، ولا لحظة يملأ فيها لون واحد الشاشة أكثر من نصف ثانية بلا شيء يحدث.
 - [ ] لا اسم منصة ولا شعار لم يأذن به المدرب، ولا رقم من عندك.
-- [ ] إن كان فيه صوت: ‎-14 LUFS والذروة ≤ ‎-1.5 (`ffmpeg -i renders/final.mp4 -af ebur128=peak=true -f null -`).
+- [ ] إن كان فيه صوت: &lrm;-14 LUFS والذروة ≤ &lrm;-1.5 (`ffmpeg -i renders/final.mp4 -af ebur128=peak=true -f null -`).
 - [ ] وسم AI: لا يحتاجه (رسوم موشن)، إلا إذا أُضيف صوت مولّد.
 
 ## أخطاء شائعة

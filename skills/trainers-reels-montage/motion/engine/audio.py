@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""audio.py — صوت فيلم الموشن: خلفية موسيقية مولّدة على الإيقاع + مؤثرات + الصوت + معايرة ‎-14 LUFS + دمج بالفيديو.
+"""audio.py — صوت فيلم الموشن: خلفية موسيقية مولّدة على الإيقاع + مؤثرات + الصوت + معايرة \u200e-14 LUFS + دمج بالفيديو.
 
   python3 audio.py <proj>            → renders/final.mp4        (صوت + خلفية + مؤثرات)
   python3 audio.py <proj> --no-bed   → renders/final-nobed.mp4  (صوت + مؤثرات فقط)
@@ -17,7 +17,7 @@ project.json → music: { key:'A', scale:'minor'|'major'|'dorian', progression:[
       المولّد للهواء والصعود (whoosh/riser/boom)، والبنك لكل ما يُلمس (كلمة، بطاقة، زر، كتابة).
       shimmer و bank:ding جرس — مرة واحدة في الفيلم على الأكثر، في لحظة لها معنى.
    مكتبة على الجهاز (اختيارية): MV_SFX_LIB=<مجلد فيه index.json> ثم 'lib:<فئة>'.
-   at:   ثوانٍ | 'scene:s2' | 'scene-end:s2' | 'line:l2' | 'line-end:l2' | 'word:l2:3' (‎-1 = آخر كلمة) | 'beat:8' | 'bar:2'  (+/-إزاحة: 'scene:s2-0.1')
+   at:   ثوانٍ | 'scene:s2' | 'scene-end:s2' | 'line:l2' | 'line-end:l2' | 'word:l2:3' (\u200e-1 = آخر كلمة) | 'beat:8' | 'bar:2'  (+/-إزاحة: 'scene:s2-0.1')
    المرساة: riser و reverse-whoosh ينتهيان عند at · whoosh و swoosh-pass ذروتهما عند at · الباقي يبدأ عند at
    بلا sfx.json: swoosh-pass تلقائي عند كل انتقال مشهد.
 """
@@ -565,7 +565,7 @@ def main():
     ap.add_argument('--audition', action='store_true')
     a = ap.parse_args()
     P = os.path.abspath(a.proj); proj = json.load(open(os.path.join(P, 'project.json'), encoding='utf-8'))
-    if a.lufs is None: a.lufs = -14.0   # قاعدتنا لكل ريل: ‎-14 LUFS والذروة ≤ ‎-1.5 dBTP (صوت المدرب أو المولّد)
+    if a.lufs is None: a.lufs = -14.0   # قاعدتنا لكل ريل: -14 LUFS والذروة ≤ -1.5 dBTP (صوت المدرب أو المولّد)
     print(f'🔊 المعايرة: {a.lufs:.0f} LUFS · الذروة ≤ {a.tp:.1f} dBTP')
     tl = json.load(open(os.path.join(P, 'timeline.json'), encoding='utf-8')); dur = float(tl['duration']); N = int(math.ceil(dur * SR))
     music = proj.get('music', {}) or {}

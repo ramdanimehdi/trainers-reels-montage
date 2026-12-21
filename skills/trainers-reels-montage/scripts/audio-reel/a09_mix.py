@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """الخطوة 9: الصوت النهائي — القص (cut.json) + تنظيف خفيف + المؤثرات + المعايرة.
 python3 a09_mix.py <work> [--sfx 0.9]
-1. يقص a48_se.wav حسب keep بفيد 20/30 م.ث عند كل وصلة (لا طقطقة)، ويسرّعه إن كان في cut.json ‏speed (من a21_tighten.py).
+1. يقص a48_se.wav حسب keep بفيد 20/30 م.ث عند كل وصلة (لا طقطقة)، ويسرّعه إن كان في cut.json \u200fspeed (من a21_tighten.py).
 2. highpass 75 + ضغط خفيف (بلا afftdn إذا مرّ الصوت على DPDFNet — لا تنقّه مرتين).
 3. يخلط sfx.wav (من a08_sfx.py) بنسبة --sfx.
-4. a10_levelfix.sh ← final.wav عند ‎-14 LUFS وذروة ≤ ‎-1.5 dBTP.
+4. a10_levelfix.sh ← final.wav عند \u200e-14 LUFS وذروة ≤ \u200e-1.5 dBTP.
 """
 import sys, os, json, subprocess
 W = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__))

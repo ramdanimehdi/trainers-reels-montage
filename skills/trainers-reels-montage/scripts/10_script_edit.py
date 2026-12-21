@@ -611,7 +611,7 @@ def _cli_cards():
         gone = sum(b - a for a, b in merged)
         def shift(t): return t - sum(min(t, b) - a for a, b in merged if a < t)
         def inside(t): return any(a - 1e-6 <= t <= b + 1e-6 for a, b in merged)
-        print(f"🫁 {len(merged)} سكتة أطول من {OVER} ث تنشد لـ{GAP} · المدة {caps['total']:.2f} → {caps['total'] - gone:.2f} (‎-{gone:.2f})")
+        print(f"🫁 {len(merged)} سكتة أطول من {OVER} ث تنشد لـ{GAP} · المدة {caps['total']:.2f} → {caps['total'] - gone:.2f} (\u200e-{gone:.2f})")
         if not merged: sys.exit("ما فيه سكتة تنشد — بلا تغيير.")
         if DRY: sys.exit(0)
         if VO:   # فويس فوق لقطات: نشد الصوت نفسه، والمونتاج ينبني بعدها على الأوقات الجديدة (بلا قفزات بنص اللقطة)
@@ -651,7 +651,7 @@ def _cli_cards():
         merged = mm; gone = sum(b - a for a, b in merged)
         def shift(t): return t - sum(min(t, b) - a for a, b in merged if a < t)
         def inside(t): return any(a - 1e-6 <= t <= b + 1e-6 for a, b in merged)
-        print(f"🔁 الجمل المعادة: انشال {len(rep)} — الأخيرة تبقى (‎-{gone:.2f} ث)" if rep else "🔁 ما فيه جملة معادة أكيدة.")
+        print(f"🔁 الجمل المعادة: انشال {len(rep)} — الأخيرة تبقى (\u200e-{gone:.2f} ث)" if rep else "🔁 ما فيه جملة معادة أكيدة.")
         for r in rep: print(f"   ✂️ {r['a']:.2f}→{r['b']:.2f}  «{r['text']}»  ← بقت «{r['kept']}»")
         for t, x in glued: print(f"   ⚠️ {t:.2f}s «{x}» إعادة لازقة بالكلام بلا وقفة — ما انشالت عشان ما ينقص صوته، راجعها")
         for w in ws:                                         # «تم» 1.8 ث = وِسبر بلع بداية انقطعت («عطر ليد تم شغـ… عطر ليد تم تصميمه»)
@@ -717,7 +717,7 @@ def _cli_cards():
 
         print("راح ينشال:")
         for i in sorted(drop): print("  ✂️ " + line(i, cards[i]).strip())
-        print(f"المدة: {caps['total']:.2f} → {caps['total']-gone:.2f} ثانية (‎-{gone:.2f})")
+        print(f"المدة: {caps['total']:.2f} → {caps['total']-gone:.2f} ثانية (\u200e-{gone:.2f})")
         if DRY: sys.exit(0)
 
     # ── 1) cut.json: نقل فترات الحذف لزمن الفيديو الأصلي ─────────────────────

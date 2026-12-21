@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openfilm.dev/schema/openfilm.schema.json",
+  "version": "2.31.0",
+  "kind": "workflow",
+  "category": "recipe",
+  "icon": "film",
+  "repository": "https://github.com/ramdanimehdi/trainers-reels-montage/tree/main/skills/trainers-reels-montage",
+  "cost": "free",
+  "difficulty": 2,
+  "ease": 4,
+  "title": {
+    "en": "Trainers' Reels Montage",
+    "ar": "مونتاج ريلز المدربين"
+  },
+  "summary": {
+    "en": "Turns a trainer's talking-head video, or a voice recording alone, into a vertical Arabic reel with RTL captions and motion graphics.",
+    "ar": "يحوّل فيديو المدرب أو تسجيله الصوتي وحده إلى ريل عربي عمودي بكابشن RTL وموشن جرافيك."
+  },
+  "about": "Arabic vertical reels for trainers and experts: echo removal, silence cuts, RTL captions, motion graphics, covers and an OpenFilm export.",
+  "audience": {
+    "en": "Arabic-speaking trainers, coaches and experts who post short videos.",
+    "ar": "المدربون والخبراء الذين ينشرون فيديوهات قصيرة بالعربية."
+  },
+  "details": {
+    "en": "For trainers and experts who record themselves and want a finished Arabic reel without editing by hand.\nGive it a talking-head video, a screen recording, a multi-camera podcast or a voice recording alone. It removes echo, cuts silences, writes word-by-word RTL captions, adds motion cards and scenes, can place an office background behind the speaker, and checks the result.\nThe reel stays editable in its own editor in the browser, and can be exported to OpenFilm as a full timeline (picture without captions, voice, effects and a captions track).",
+    "ar": "للمدربين والخبراء الذين يصوّرون أنفسهم ويريدون ريلاً عربياً جاهزاً دون مونتاج يدوي.\nأعطه فيديو المتحدث، أو تسجيل شاشة، أو بودكاست بعدة كاميرات، أو تسجيلاً صوتياً وحده. يزيل الصدى، ويقص السكتات، ويكتب كابشن عربياً كلمة كلمة، ويضيف بطاقات ومشاهد متحركة، ويضع خلفية مكتب خلف المتحدث عند الطلب، ويفحص النتيجة.\nيبقى الريل قابلاً للتعديل في محرره داخل المتصفح، ويُصدَّر إلى OpenFilm خطاً زمنياً كاملاً."
+  },
+  "needs": {
+    "en": "FFmpeg, Node.js and Chrome; Python 3 with Whisper and numpy for the audio. Optional tools (edge-tts, sherpa-onnx, rembg, MediaPipe, OpenCV, yt-dlp) are named by the script that uses them. scripts/00_setup.sh only checks; with --install, and the person's yes, it installs the missing core tools. Some cut-outs use macOS's own Vision.",
+    "ar": "FFmpeg وNode.js وChrome، وبايثون 3 مع Whisper وnumpy للصوت. الأدوات الاختيارية (edge-tts وsherpa-onnx وrembg وMediaPipe وOpenCV وyt-dlp) يذكرها السكربت الذي يستعملها. scripts/00_setup.sh يفحص فقط، ومع --install وبعد موافقة المستخدم يثبّت الأساسي الناقص. بعض القص يستعمل أداة Vision في الماك."
+  },
+  "permissions": {
+    "network": {
+      "domains": [
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "github.com",
+        "*.githubusercontent.com",
+        "services.leadconnectorhq.com"
+      ],
+      "why": {
+        "en": "Caption fonts from Google Fonts, echo and cut-out models from GitHub releases on first use, and publishing through the person's own GoHighLevel account.",
+        "ar": "خطوط الكابشن من Google Fonts، ونماذج إزالة الصدى والقص من GitHub عند أول استعمال، والنشر عبر حساب GoHighLevel الخاص بالمستخدم."
+      }
+    }
+  },
+  "examples": {
+    "en": [
+      "Edit this video into a reel with Arabic captions",
+      "Make a motion reel from this voice recording",
+      "Put an office background behind me",
+      "Export the reel to OpenFilm"
+    ],
+    "ar": [
+      "اعمل مونتاج لهذا الفيديو بكابشن عربي",
+      "حوّل هذا التسجيل الصوتي إلى ريل موشن",
+      "حط ورايا خلفية مكتب",
+      "صدّر الريل لـ OpenFilm"
+    ]
+  }
+}
