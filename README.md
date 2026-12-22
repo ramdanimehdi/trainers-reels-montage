@@ -4,6 +4,16 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.32 — فيديوهات إطلاق المنتجات
+
+أضفنا [Launch Motion](skills/launch-motion/SKILL.md) لتحويل موجز العميل والستوري بورد وواجهات Figma إلى فيديو إطلاق أو شرح منتج رقمي في Remotion. الإخراج الافتراضي 30 ثانية بمقاس 16:9، مع نسختي 9:16 و1:1 عند طلبهما.
+
+- [موجز العميل](skills/launch-motion/references/brief-template.md)
+- [ستوري بورد الإطلاق](skills/launch-motion/references/storyboard-template.md)
+- [رسالة عرض الخدمة](skills/launch-motion/references/pitch-message.md)
+
+جرّب: «حوّل هذا الستوري بورد وواجهات Figma إلى فيديو إطلاق للمنتج».
+
 ## الجديد في 2.31: السكيل جاهز لمجتمع OpenFilm
 
 - **2.31.1:** `plugin.json` في جذر المستودع (صيغة Agent Plugins) يحمل عنوان OpenFilm تحت `extensions["dev.openfilm"]`، فيقرأه OpenFilm حين يُضاف المستودع كاملاً برابطه. ووصف سكيل الستوري بورد بين علامتي تنصيص.
@@ -307,7 +317,8 @@
 | `…/templates/` | قالب المشاهد، الغلاف، ومحرر النشر عبر GoHighLevel |
 | `…/references/` | الأدلة |
 | `…/fonts/` | خط Cairo |
-| `skills/trainers-storyboard/` | سكيل الستوري بورد |
+| `skills/trainers-storyboard/` | سكيل الستوري بورد للتصوير |
+| `skills/launch-motion/` | فيديو إطلاق منتج رقمي بـRemotion، مع قوالب الموجز والستوري بورد وعرض الخدمة |
 
 ## المتطلبات
 
