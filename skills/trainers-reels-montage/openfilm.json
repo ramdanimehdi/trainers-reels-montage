@@ -1,6 +1,6 @@
 {
   "$schema": "https://openfilm.dev/schema/openfilm.schema.json",
-  "version": "2.32.0",
+  "version": "2.32.1",
   "kind": "workflow",
   "category": "recipe",
   "icon": "film",

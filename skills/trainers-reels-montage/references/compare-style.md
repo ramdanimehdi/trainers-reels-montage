@@ -40,7 +40,7 @@ python3 $A/a05_build.py work/r1
 node $A/a06f_render_face.js work/r1 preview 0 1 2.5 4 7 9 10 12.9          # لوحة تُفحص بالعين
 node $A/a06f_render_face.js work/r1 all --part 0/3 & ... & wait             # out/ و clean_raw/
 node $A/a07_sfx_events.js work/r1 && python3 $A/a18_sfx_silent.py work/r1 13.0   # final.wav بلا -14 LUFS
-bash $A/a11_encode_fit.sh work/r1 work/r1/reel.mp4 28.5                     # (إن غاب zscale: انظر ملاحظات الريل w46)
+bash $A/a11_encode_fit.sh work/r1 work/r1/reel.mp4 28.5
 node $A/a13_cover.js work/r1 --engine                                        # الغلاف من STYLE.cover
 python3 $A/a14_editor.py work/r1 --title "اسم الريل" --clean work/r1/clean_raw
 ```
