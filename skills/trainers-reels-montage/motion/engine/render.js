@@ -83,7 +83,7 @@ const ffmpeg = args => { const r = spawnSync('ffmpeg', args, { stdio: ['ignore',
 function encode(frameDir, fps, out, startNumber = 0, count = null) {
   const args = ['-y', '-v', 'error', '-stats', '-framerate', String(fps), '-start_number', String(startNumber), '-i', path.join(frameDir, 'f_%06d.jpg')];
   if (count) args.push('-frames:v', String(count));
-  args.push('-vf', VF_ENCODE, '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF,
+  args.push('-vf', VF_ENCODE + ',setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709', '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF,
     '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-r', String(fps), '-movflags', '+faststart', out);
   ffmpeg(args);
 }
@@ -134,9 +134,9 @@ function encode(frameDir, fps, out, startNumber = 0, count = null) {
     else if (mode !== 'all') throw new Error('unknown mode ' + mode);
     const total = Math.round(info.duration * fps), f0 = Math.max(0, Math.round(a * fps)), f1 = Math.min(total, Math.round(b * fps));   // [f0, f1)
     const frameDir = path.join(R, SCALE === 1 ? 'frames' : `frames_s${SCALE}`);
-    if (FRESH && fs.existsSync(frameDir)) fs.rmSync(frameDir, { recursive: true });   // scenes changed → old frames are stale
+    if (FRESH && mode === 'all' && fs.existsSync(frameDir)) fs.rmSync(frameDir, { recursive: true });   // scenes changed → old frames are stale
     fs.mkdirSync(frameDir, { recursive: true });
-    const todo = []; for (let f = f0; f < f1; f++) { const p = path.join(frameDir, `f_${String(f).padStart(6, '0')}.jpg`); if (!(fs.existsSync(p) && fs.statSync(p).size > 1000)) todo.push(f); }
+    const todo = []; for (let f = f0; f < f1; f++) { const p = path.join(frameDir, `f_${String(f).padStart(6, '0')}.jpg`); if (mode === 'range' || !(fs.existsSync(p) && fs.statSync(p).size > 1000)) todo.push(f); }   // range: يعيد الرسم دائماً (المشهد تغيّر)
     console.log(`  frames ${f0}..${f1 - 1} → ${todo.length} to render (${f1 - f0 - todo.length} resumed) · workers ${WORKERS}`);
     const pages = [page]; for (let i = 1; i < Math.min(WORKERS, todo.length); i++) pages.push(await openPage(browser, port, false));
     let done = 0, renderMs = 0; const T0 = Date.now(); let next = 0;
@@ -159,5 +159,5 @@ function encode(frameDir, fps, out, startNumber = 0, count = null) {
     encode(frameDir, fps, out, f0, f1 - f0);
     const pr = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height,r_frame_rate,nb_frames,pix_fmt', '-of', 'csv=p=0', out]).stdout.toString().trim();
     console.log('✅ ' + out + '  [' + pr + ']');
-  } finally { await browser.close(); srv.close(); }
-})().catch(e => { console.error('❌ ' + (e.stack || e)); process.exit(1); });
+  } finally { await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]).catch(() => {}); srv.close(); }   // المتصفح قد لا يجيب بعد ترميز طويل
+})().then(() => { if (!process.argv.includes('serve')) process.exit(0); }).catch(e => { console.error('❌ ' + (e.stack || e)); process.exit(1); });
