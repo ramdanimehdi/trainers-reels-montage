@@ -10,9 +10,10 @@ const TABLE = {
   /* شخص رمزي حين لا توجد لقطة وجه (للأمثلة العامة) */
   figure(ctx, k = 0) { const { X, W, H, P } = ctx, g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#31415f'); g.addColorStop(1, '#141f38'); X.fillStyle = g; X.fillRect(0, 0, W, H); const s = 1 + k * .16; X.save(); X.translate(W / 2 - k * 40, 1010); X.scale(s, s); X.fillStyle = '#7f8ba6'; X.beginPath(); X.ellipse(0, 0, 150, 190, 0, 0, 7); X.fill(); X.fillRect(-55, 150, 110, 120); X.fillStyle = P.acc; X.beginPath(); X.roundRect(-330, 235, 660, 900, 170); X.fill(); X.restore();
     X.save(); X.fillStyle = '#7f8ba6'; X.translate(ctx.lerp(1010, 880, k), ctx.lerp(2050, 1660, k)); X.rotate(-.5); X.scale(1 + k, 1 + k); X.beginPath(); X.roundRect(-75, -90, 150, 420, 75); X.fill(); X.restore(); },
-  /* البداية: الوجه ظاهر من الفريم 0 ويتحرك، ثم الكاميرا تندفع إلى يده. o: {prefix, n, fps, dur, to:[x,y]} ترجع true ما دامت تغطي الشاشة */
+  /* البداية: الوجه ظاهر من الفريم 0 ويتحرك، ثم الكاميرا تندفع إلى يده. o: {prefix, n, fps, dur, to:[x,y], room} ترجع true ما دامت تغطي الشاشة */
   open(ctx, t, o = {}) { const d = o.dur || .95; if (t >= d) return false; const { E, at, X, W, H } = ctx, to = o.to || [.86, .88], k = at(t, d * .68, d, 'expoIn'), i = Math.floor(t * (o.fps || 30)), im = o.n && TABLE.frame(ctx, o.prefix || 'face', i, o.n), z = 1 + .05 * E.quadOut(t / d) + k * 6;
     const cx = ctx.lerp(.5, to[0], Math.min(1, k * 3)), cy = ctx.lerp(.45, to[1], Math.min(1, k * 3));
+    if (o.room) TABLE.cover(ctx, o.room, 1.02 + .02 * E.quadOut(t / d) + k * 1.6, cx, cy);   // مكان خلف لقطة مقصوصة (webp شفاف)
     if (im) TABLE.cover(ctx, im, z, cx, cy); else { X.save(); X.translate(cx * W, cy * H); X.scale(z, z); X.translate(-cx * W, -cy * H); TABLE.figure(ctx, E.quadInOut(Math.min(1, t / (d * .7)))); X.restore(); }
     const g = X.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, 'rgba(6,11,25,.72)'); g.addColorStop(.6, 'rgba(6,11,25,.34)'); g.addColorStop(1, 'rgba(6,11,25,0)'); X.fillStyle = g; X.fillRect(0, 0, W, 760);
     if (k > 0) { X.fillStyle = `rgba(38,17,10,${Math.min(1, k * k * 1.1)})`; X.fillRect(0, 0, W, H); } return true; },
@@ -33,6 +34,17 @@ const TABLE = {
     return { st, lamp, rim, bg, paint(shift = 0, dim = 1) { const { X, W, H } = ctx; X.drawImage(bg, -40 + shift, -60, W + 80, H + 120); if (dim < 1) { X.fillStyle = `rgba(3,5,12,${1 - dim})`; X.fillRect(0, 0, W, H); } },
       /* موضع نقطة ثلاثية على الشاشة (بكسل) */ at(v) { const q = new T.Vector3(...v).project(st.camera); return [(q.x * .5 + .5) * ctx.W, (.5 - q.y * .5) * ctx.H]; },
       cam(p, l) { st.camera.position.set(...p); st.camera.lookAt(...l); st.camera.updateMatrixWorld(); } }; },
+  /* لوحة داخل المشهد (المكان البعيد، أو المدرب المقصوص خلف الطاولة). تُرسم قبل tb.st.draw فتحجب الطاولة ما تحتها، وتتحرك مع الكاميرا.
+     z العمق (المكان −13، المدرب −5.15) · cx وسطها · top أعلاها · w عرضها، بوحدات المشهد · o: {blur, dim} */
+  plane(ctx, tb, im, z, cx, top, w, o = {}) { const h = w * im.height / im.width, p = tb.at([cx - w / 2, top, z]), q = tb.at([cx + w / 2, top - h, z]), { X } = ctx, f = []; if (o.blur > .4) f.push(`blur(${o.blur.toFixed(1)}px)`); if ((o.dim ?? 1) !== 1) f.push(`brightness(${o.dim.toFixed(3)})`); X.save(); if (f.length) X.filter = f.join(' '); X.drawImage(im, p[0], p[1], q[0] - p[0], q[1] - p[1]); X.restore(); },
+  /* رقم الفريم ذهاباً وإياباً حتى لا يتجمد المدرب بعد نهاية مقطعه */
+  loop(t, t0, fps, n) { const m = 2 * n - 2, k = ((Math.floor((t - t0) * fps) % m) + m) % m; return k < n ? k : m - k; },
+  /* المكان والمدرب معاً. back 0 = قريب من الشيء (هو ضبابي خلفه)، 1 = الكاميرا ابتعدت وظهر وجهه. o: {room, prefix, n, fps, t0, az, dim, line}
+     line = أين تقع حافة الطاولة في لقطته (0.78 = الكادر الثابت في ستوري بورد التصوير)؛ ما تحتها تحجبه طاولتنا */
+  world(ctx, tb, t, back, o = {}) { const { lerp, X, W, H } = ctx, far = 1 - back, tn = Math.tan(o.az || 0); X.fillStyle = '#05080f'; X.fillRect(0, 0, W, H); if (o.room) TABLE.plane(ctx, tb, o.room, -13, -3.1 * back - tn * 9, 17.6, 17.5, { blur: 5 + far * 11, dim: lerp(.95, .62, far) }); else tb.paint(0, lerp(1, .7, far));
+    const im = o.n && TABLE.frame(ctx, o.prefix, TABLE.loop(t, o.t0 || 0, o.fps || 30, o.n), o.n); if (im) TABLE.plane(ctx, tb, im, -5.15, -tn * 5.15 * far, (o.line ?? .78) * 7.7 * im.height / im.width, 7.7, { blur: far * 13, dim: lerp(1.07, o.dim ?? .4, far) }); },
+  /* الكاميرا بين الشيء والمدرب: near = {z, y, look}. ترجع زاوية az لتمريرها إلى world */
+  orbit(ctx, tb, t, back, near = {}) { const { lerp } = ctx, az = Math.sin((t - 1) * .16) * .5 * (1 - back * .82), z = lerp(near.z ?? 10.2, 23.5 - Math.sin(t * .8) * .3, back); tb.cam([Math.sin(az) * z, lerp(near.y ?? 3.1, 5.6, back), Math.cos(az) * z], [0, lerp(near.look ?? 1.22, 4.35, back), 0]); return az; },
   NOISE: `vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return -1.+2.*fract(sin(p)*43758.5453);}
     float ns(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);}
     float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`,

@@ -188,11 +188,10 @@ def build_plate(W, src, mdir, ids):
         return False
     st = np.stack(st); ok = np.stack(ok); cnt = ok.sum(0)
     plate = np.zeros(st.shape[1:], np.float32)
-    for c in range(3):
-        v = np.where(ok, st[..., c].astype(np.float32), np.nan)
-        with np.errstate(all="ignore"):
-            import warnings; warnings.simplefilter("ignore")
-            plate[..., c] = np.nan_to_num(np.nanmedian(v, axis=0))
+    for y in range(0, FH, 96):                                          # 2.35: وسيط بالفرز على شرائح (النتيجة نفسها، بلا امتلاء الذاكرة)
+        k = ok[:, y:y + 96]; v = np.where(k[..., None], st[:, y:y + 96].astype(np.float32), np.inf); v.sort(axis=0); c = cnt[y:y + 96]
+        lo, hi = (np.take_along_axis(v, np.clip(q, 0, len(st) - 1)[None, ..., None].repeat(3, -1), 0)[0] for q in ((c - 1) // 2, c // 2))
+        plate[y:y + 96] = np.where(c[..., None] > 0, (lo + hi) / 2, 0)
     valid = cnt >= 3
     # الكاميرا ثابتة؟ الجدار الظاهر في كل فريم يطابق اللوحة
     dev = [float(np.abs(st[k].astype(np.float32) - plate)[ok[k] & valid].mean()) for k in range(len(st)) if (ok[k] & valid).sum() > 5000]
