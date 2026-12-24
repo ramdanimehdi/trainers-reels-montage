@@ -1,0 +1,10 @@
+{
+ "name": "مثال طاولة الشرح: ماذا يوجد داخل دورتك؟",
+ "fps": 30, "width": 1080, "height": 1920, "bpm": 120, "beatsPerBar": 4, "beatOffset": 0,
+ "post": { "grain": 0.02, "vignette": 0.16 },
+ "timing": { "snap": "none", "startPad": 0 },
+ "music": { "key": "D", "scale": "minor", "progression": [0, 5, 3, 4], "level": -9, "top": { "hat": 13, "pluck": 6 } },
+ "sections": [ { "name": "intro", "at": 0 }, { "name": "build", "at": 3 }, { "name": "outro", "at": 7.5 } ],
+ "scenes": [ { "id": "table", "file": "scenes/table.js", "duration": 9 } ],
+ "motionBlur": { "samples": 6, "shutter": 0.5, "ranges": [[0.4, 2], [2.9, 4.2], [7.2, 8]] }
+}

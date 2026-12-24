@@ -105,6 +105,7 @@ description: "«مونتاج ريلز المدربين» — سكيل مجاني
 |---|---|
 | **وجه للكاميرا:** المؤسس يحكي · وجه + شاشات موشن | `founder-style.md` · `ad2-style.md` |
 | الشاشة المقسومة · الشاشة المقسومة الحيّة · الاستوديو | `split-style.md` · `split2-style.md` · `studio-style.md` |
+| **وجه في أول ثانية ثم شرح بشيء على طاولة:** طاولة الشرح | `table-style.md` |
 | الكرسي الأبيض · الخريطة · لوحة التحقيق | `stage-style.md` · `map-style.md` · `board-style.md` |
 | **من الصوت فقط** (الأساس، وخطة المشاهد تنتظر الموافقة) | `audio-reel.md` |
 | الرجل الخطّي · السبورة البيضاء · المخطط المجسّم · لوحة التوصيل | `stick-style.md` · `whiteboard-style.md` · `iso-style.md` · `plug-style.md` |

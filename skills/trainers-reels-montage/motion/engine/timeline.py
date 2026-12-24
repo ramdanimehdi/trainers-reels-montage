@@ -48,7 +48,7 @@ def main():
     snap = T.get('snap', 'half'); grid = {'beat': 1, 'half': 0.5, 'quarter': 0.25, 'bar': bpb, 'none': 0}.get(snap, snap if isinstance(snap, (int, float)) else 0.5) * spb
     target = T.get('snapTarget', 'line'); snapLines = T.get('snapLines', 'all')
     leadIn = float(T.get('leadIn', 0.25)); gap = float(T.get('gap', 0.15)); pad = float(T.get('startPad', 0.2)); tail = float(T.get('tail', 0.6))
-    keep = bool(T.get('keepOriginal', False))
+    keep = bool(T.get('keepOriginal', False)); vat = float(T.get('voiceAt', 0))   # voiceAt: يؤخّر التسجيل كله (بداية صامتة) ويبقي مسافاته كما هي
 
     def up(t):
         if grid <= 0: return t
@@ -67,7 +67,7 @@ def main():
         if prev: earliest = max(earliest, prev['start'] + prev['_min'] + (leadIn if ids else 0))
         if ids:
             if keep and 'orig_start' in vo[ids[0]]:
-                ls = max(earliest, vo[ids[0]]['orig_start']); start = 0.0 if i == 0 else ls - leadIn
+                ls = max(earliest, vo[ids[0]]['orig_start'] + vat); start = 0.0 if i == 0 else ls - leadIn
             elif target == 'scene':
                 start = 0.0 if i == 0 else up(earliest - leadIn); ls = max(start + leadIn, pad if i == 0 else 0)
             else:
@@ -77,7 +77,7 @@ def main():
                 L = vo[lid]
                 if k > 0:
                     t = max(t, placed[ids[k - 1]]['end'] + (vo[ids[k - 1]].get('gap_after') if vo[ids[k - 1]].get('gap_after') is not None else gap))
-                    if keep and 'orig_start' in L: t = max(t, L['orig_start'])
+                    if keep and 'orig_start' in L: t = max(t, L['orig_start'] + vat)
                     elif snapLines == 'all': t = up(t)
                 placed[lid] = {'start': round(t, 4), 'end': round(t + L['dur'], 4)}
             last = vo[ids[-1]]

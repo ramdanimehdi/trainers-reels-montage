@@ -125,7 +125,7 @@ python3 scripts/audio-reel/a14_editor.py <work> --title "اسم الريل"
 | المفتاح | المعنى |
 |---|---|
 | `bpm`, `beatsPerBar` | الإيقاع الذي تُبنى عليه الموسيقى والقطع. |
-| `timing` | `snap` (`half` · `beat` · `bar` · `none`)، `leadIn`، `gap`، `startPad`، `tail`، `keepOriginal`. |
+| `timing` | `snap` (`half` · `beat` · `bar` · `none`)، `leadIn`، `gap`، `startPad`، `tail`، `keepOriginal`، `voiceAt` (يؤخّر التسجيل كله بثوانٍ لبداية صامتة، مع `keepOriginal`). |
 | `scenes` | `[{id, file, lines:[…], minDur, transition:{type, dur, dir}}]`. الانتقالات: `cut` `crossfade` `dip` `flash` `wipe` `push` `zoom` `iris` `blinds` `glitch`. |
 | `sections` | أقسام الموسيقى: `intro` `build` `drop` `break` `outro` `stop`، و`at` بالثواني أو `line:l2` أو `scene:s3`. |
 | `music` | `key`, `scale`, `level` (مستوى الموسيقى)، `duck` (خفضها تحت الكلام)، `top` (طبقة تُسمع على سماعة الجوال). |

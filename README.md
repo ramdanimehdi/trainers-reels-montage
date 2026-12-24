@@ -4,6 +4,18 @@
 
 > كان اسمه سابقاً «ChatGPT Arabic Reels Editor Skill». لم يعد خاصاً بأداة واحدة: هو بلاجن جاهز لـClaude، وسكيل عام لبقية الوكلاء، والسكيل نفسه في المجلد `skills/trainers-reels-montage/` — كل المسارات المذكورة في هذا الملف (scripts/، motion/، references/، fonts/) داخل ذلك المجلد.
 
+## الجديد في 2.34: ستايل «طاولة الشرح» — [الدليل](skills/trainers-reels-montage/references/table-style.md)
+
+![ستايل طاولة الشرح — مثال وهمي](docs/gallery/table-style.jpg)
+
+| قل هذه الجملة | ما يحدث |
+|---|---|
+| «استعمل ستايل طاولة الشرح» | وجهك من أول فريم قبل الكلام، ثم تندفع الكاميرا مع يدك في ثانية واحدة إلى شيء على طاولة يشرح الفكرة، وينفتح طبقة بطبقة، ثم يعود وجهك في الختام |
+
+- **لقطة وجهك تُصوَّر مرة:** ثانية واحدة بلا كلام، يجهّزها `scripts/50_face_open.py` للفيلم.
+- **عدّة جاهزة:** `motion/table-kit.js` (الطاولة والضوء، جمرة، طبقات تنفتح، بطاقات ضوئية)، والمثال `motion/examples/explain-table/`.
+- كله مجاني، بلا خدمة توليد.
+
 ## الجديد في 2.33: رسوم أجمل، وريل صامت ثلاثي الأبعاد — [الدليل](skills/trainers-reels-montage/references/visual-polish.md)
 
 | قل هذه الجملة | ما يحدث |
@@ -186,7 +198,7 @@
 
 | | |
 |---|---|
-| **الشاشة المقسومة الحيّة** ![](docs/gallery/split2-style.jpg) | |
+| **طاولة الشرح** ![](docs/gallery/table-style.jpg) | **الشاشة المقسومة الحيّة** ![](docs/gallery/split2-style.jpg) |
 | **مشاهد تُخترع لكل ريل** ![](docs/gallery/custom-scenes.jpg) | **الكرسي الأبيض** ![](docs/gallery/stage-style.jpg) |
 | **ستايلات الإضاءة** ![](docs/gallery/light-styles.jpg) | |
 | **تصحيح الألوان والمطابقة** ![](docs/gallery/color-fix.jpg) | |

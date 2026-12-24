@@ -29,6 +29,7 @@
 | إعلان | وجه | المؤسس يحكي `founder-style` · وجه + شاشات موشن `ad2-style` |
 | إعلان | صوت فقط · بلا كلام | الحكاية السينمائية `story-style` · العرض التقني الداكن `keynote-style` · القائمتان المتقابلتان `compare-style` (بلا كلام) |
 | تعليم | وجه | الشاشة المقسومة الحيّة `split2-style` · الشاشة المقسومة `split-style` · الاستوديو `studio-style` · الخريطة `map-style` |
+| تعليم أو إعلان | صوت + لقطة وجه قصيرة | طاولة الشرح `table-style` |
 | تعليم | صوت فقط | الرجل الخطّي `stick-style` · لوحة التوصيل `plug-style` · السبورة البيضاء `whiteboard-style` · المخطط المجسّم `iso-style` · العجلة `wheel-style` · المقطع الجانبي `cutaway-style` · فيلم موشن `motion-film` · شرح آلة `machine` |
 | قصة أو رأي | وجه أو صوت | الكرسي الأبيض `stage-style` (وجه، جالس) · لوحة التحقيق `board-style` · الرجل الخطّي `stick-style` (صوت) · الحكاية السينمائية `story-style` · المؤسس يحكي `founder-style` |
 | عرض منصة أو أداة | لقطات حقيقية · صوت فقط | جولة المنصة `tour-style` · الاستوديو `studio-style` · العرض التقني الداكن `keynote-style` (بلا لقطات) |
